@@ -734,6 +734,38 @@
     return { url, kind: "image", fileName, whole: true };
   }
 
+  const IMAGE_URL_RE = /\.(?:jpe?g|png|webp|gif|avif|bmp)(?:[?#]|$)/i;
+
+  // Resolves the real media URL from a mounted WebK <video> when message metadata is unavailable.
+  // Prefers the active media URL, then src, then <source> children, and never accepts an image
+  // poster/thumbnail (blob: URLs without an extension are allowed).
+  function resolveWebKVideoElement(video) {
+    if (!video) return null;
+    const candidates = [];
+    const current = typeof video.currentSrc === "string" ? video.currentSrc : "";
+    if (current) candidates.push(current);
+    const src = typeof video.src === "string" ? video.src : "";
+    if (src) candidates.push(src);
+    for (const source of video.querySelectorAll?.("source") || []) {
+      const value = source?.src || source?.getAttribute?.("src") || "";
+      if (value) candidates.push(String(value));
+    }
+    const url = candidates.find((candidate) => candidate && !IMAGE_URL_RE.test(candidate));
+    return url ? { url, kind: "video" } : null;
+  }
+
+  function sourceFromWebKDocumentMessage(message) {
+    const doc = C.getMessageDocument(message);
+    if (!doc) return null;
+    return sourceFromWebKDoc(doc);
+  }
+
+  function sourceFromWebKPosterVideo(el) {
+    const scope = el?.closest?.(".album-item, .attachment.media-container, .bubble") || el;
+    const video = scope === el ? el : scope?.querySelector?.("video.media-video, video");
+    return resolveWebKVideoElement(video);
+  }
+
   function resolveWebKMedia(el, type) {
     if (!el) return null;
     if (type === "document") {
@@ -744,7 +776,18 @@
     }
     if (type === "photo") {
       const img = el.tagName === "IMG" ? el : el.querySelector?.("img.media-photo, img.thumbnail, img");
-      return buildWebKPhotoSource(img, getWebKMessageForElement(el));
+      const message = getWebKMessageForElement(el);
+      // WebK renders a video's preview as img.media-photo and usually does not mount the
+      // <video> element until playback (album videos always start as posters). Resolve the
+      // message document through stream/ instead of downloading the poster JPEG as photo.jpg.
+      const documentSource = sourceFromWebKDocumentMessage(message);
+      if (documentSource) return documentSource;
+      const bubble = el.closest?.(".bubble");
+      if (bubble?.classList?.contains("video") || bubble?.classList?.contains("round")) {
+        // A video bubble with no resolvable document: try the player, never the poster blob.
+        return sourceFromWebKPosterVideo(el);
+      }
+      return buildWebKPhotoSource(img, message);
     }
     if (type === "audio") {
       const audioEl = el.closest?.("audio-element") || el;
@@ -760,13 +803,9 @@
     // video (including GIF and round video)
     const video = el.tagName === "VIDEO" ? el : el.querySelector?.("video");
     const message = getWebKMessageForElement(el);
-    const doc = C.getMessageDocument(message);
-    if (doc) {
-      const source = sourceFromWebKDoc(doc);
-      if (source) return source;
-    }
-    const url = C.getMediaSource(video);
-    return url ? { url, kind: "video" } : null;
+    const documentSource = sourceFromWebKDocumentMessage(message);
+    if (documentSource) return documentSource;
+    return resolveWebKVideoElement(video);
   }
 
   let lastMessageContext = null;
@@ -833,10 +872,16 @@
         const source = sourceFromWebKDoc(doc);
         if (source) return source;
       }
-      const url = C.getMediaSource(video);
-      return url ? { url, kind: "video" } : null;
+      return resolveWebKVideoElement(video);
     }
     if (img) {
+      for (const message of messages) {
+        const doc = C.getMessageDocument(message);
+        if (!doc || !isWebKViewerVideoDoc(doc)) continue;
+        // A video viewer can show the poster <img> before the player mounts.
+        const source = sourceFromWebKDoc(doc);
+        if (source) return source;
+      }
       return buildWebKPhotoSource(img, targetMessage || contextMessage);
     }
     return null;
@@ -847,8 +892,8 @@
     if (!container) return null;
     const video = container.querySelector("video.media-video") ||
       container.querySelector(".media-viewer-aspecter video") || container.querySelector("video");
-    const videoUrl = C.getMediaSource(video);
-    if (videoUrl) return { url: videoUrl, kind: "video" };
+    const videoSource = resolveWebKVideoElement(video);
+    if (videoSource) return videoSource;
     const images = container.querySelectorAll("img.media-photo");
     const img = images[images.length - 1] || container.querySelector(".media-viewer-aspecter img");
     const imageUrl = C.getMediaSource(img);

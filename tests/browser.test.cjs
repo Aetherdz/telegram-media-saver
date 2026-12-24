@@ -253,6 +253,11 @@ const VOICE_BYTES = Buffer.from("OggS voice message payload bytes", "utf8");
 const ORIG_PHOTO_BYTES = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66]);
 const VIEWER_PHOTO_BYTES = Buffer.from([0xff, 0xd8, 0xff, 0xe2, 0x77, 0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0x12, 0x34]);
 const VIEWER_VIDEO_BYTES = Buffer.from("Viewer target message video stream payload across chunks", "utf8");
+const POSTER_CHANNEL_BYTES = Buffer.from("Private channel poster-only video payload :: STARTING SOON :: 0123456789", "utf8");
+const POSTER_FORWARD_BYTES = Buffer.from("Forwarded private-chat video payload :: 9876543210 :: ABCDEF", "utf8");
+const POSTER_ALBUM_BYTES = Buffer.from("Album video poster payload through storage lookup :: 456789", "utf8");
+const POSTER_JPEG_BYTES = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x07, 0x07, 0x07, 0x07]);
+const VIEWER_POSTER_VIDEO_BYTES = Buffer.from("Viewer poster-only video payload bytes 0123456789", "utf8");
 const WEBA_VIDEO_BYTES = Buffer.from("WebA inline video payload bytes 0123456789", "utf8");
 const WEBA_PHOTO_BYTES = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0xfe, 0xed, 0xfa, 0xce, 0x01, 0x02, 0x03, 0x04]);
 const WEBA_VIEWER_VIDEO_BYTES = Buffer.from("WebA viewer video payload bytes ABCDEFGHIJK", "utf8");
@@ -405,6 +410,172 @@ test("WebK restricted-channel video and round note download through capped strea
     assert.equal(await page.locator("#tms-downloader-panel").getAttribute("dir"), "ltr");
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("tms-settings-v1")).language), "en");
     assert.equal(await page.locator("#video-bubble .tms-dl-btn").count(), 1);
+  });
+});
+
+test("WebK video posters (private channel, forwarded post, album) download the real video stream, never the poster JPEG", { skip: SKIP }, async () => {
+  const html = htmlDocument({
+    head: NO_PICKER,
+    body: `
+      <div class="bubble video" id="channel-bubble" data-mid="601" data-peer-id="-1001234500000">
+        <div class="attachment media-container" id="channel-attachment">
+          <img class="media-photo" id="channel-poster" alt="">
+        </div>
+      </div>
+      <div class="bubble video" id="forward-bubble" data-mid="602" data-peer-id="777">
+        <div class="attachment media-container" id="forward-attachment">
+          <img class="media-photo" id="forward-poster" alt="">
+        </div>
+      </div>
+      <div class="bubble is-album video" id="album-video-bubble" data-mid="603" data-peer-id="-1001234500000">
+        <div class="attachment media-container" id="album-video-attachment" style="padding:0;background:transparent">
+          <div class="album-item" id="album-video-item" data-mid="603" data-peer-id="-1001234500000">
+            <div class="media-container"><img class="media-photo" id="album-poster" alt=""></div>
+          </div>
+        </div>
+      </div>
+      <div class="bubble photo" id="photo-bubble" data-mid="604" data-peer-id="777">
+        <div class="attachment media-container" id="photo-attachment">
+          <img class="media-photo" id="real-photo" alt="">
+        </div>
+      </div>
+      <script>
+        const videoMessage = (mid, peerId, id, fileName, size, extra) => Object.assign({
+          mid, peerId,
+          media: {
+            _: "messageMediaDocument",
+            document: {
+              _: "document", id, access_hash: "hash-" + id, dc_id: 2,
+              size, mime_type: "video/mp4", file_name: fileName,
+              file_reference: [id & 255, 7, 9], type: "video"
+            }
+          }
+        }, extra || {});
+        const msgChannel = videoMessage(601, -1001234500000, 801, "Starting Soon", ${POSTER_CHANNEL_BYTES.length});
+        const msgForward = videoMessage(602, 777, 802, "Forwarded Clip", ${POSTER_FORWARD_BYTES.length}, { fwd_from: { from_name: "Forwarded Channel" } });
+        const msgAlbum = videoMessage(603, -1001234500000, 803, "Album Clip", ${POSTER_ALBUM_BYTES.length});
+        const msgPhoto = {
+          mid: 604, peerId: 777,
+          media: {
+            _: "messageMediaPhoto",
+            photo: {
+              _: "photo", id: 9004, dc_id: 2,
+              sizes: [{ _: "photoSize", type: "x", w: 800, h: 800, size: 1000 }]
+            }
+          }
+        };
+        window.__posterLookups = [];
+        window.apiManagerProxy = {
+          getMessageByPeer(peerId, mid) {
+            window.__posterLookups.push(["peer", peerId, mid]);
+            if (peerId === -1001234500000 && mid === 601) return msgChannel;
+            if (peerId === 777 && mid === 604) return msgPhoto;
+            return undefined;
+          },
+          getMessageFromStorage(key, mid) {
+            window.__posterLookups.push(["storage", key, mid]);
+            if (key === "-1001234500000_logs" && mid === 603) return msgAlbum;
+            return undefined;
+          }
+        };
+        document.getElementById("forward-bubble").message = msgForward;
+        document.getElementById("channel-poster").src = __tmsBlobUrl("${POSTER_JPEG_BYTES.toString("base64")}", "image/jpeg");
+        document.getElementById("forward-poster").src = __tmsBlobUrl("${POSTER_JPEG_BYTES.toString("base64")}", "image/jpeg");
+        document.getElementById("album-poster").src = __tmsBlobUrl("${POSTER_JPEG_BYTES.toString("base64")}", "image/jpeg");
+        document.getElementById("real-photo").src = __tmsBlobUrl("${PHOTO_A_BYTES.toString("base64")}", "image/jpeg");
+        window.__posterClicks = { channel: 0, forward: 0, album: 0, photo: 0, pointer: 0 };
+        document.getElementById("channel-bubble").addEventListener("click", () => window.__posterClicks.channel++);
+        document.getElementById("forward-bubble").addEventListener("click", () => window.__posterClicks.forward++);
+        document.getElementById("album-video-item").addEventListener("click", () => window.__posterClicks.album++);
+        document.getElementById("photo-bubble").addEventListener("click", () => window.__posterClicks.photo++);
+        document.body.addEventListener("pointerdown", () => window.__posterClicks.pointer++);
+      </script>
+    `,
+  });
+
+  await withFixture({
+    path: "/k/poster-videos",
+    html,
+    streamPayloads: {
+      801: POSTER_CHANNEL_BYTES,
+      802: POSTER_FORWARD_BYTES,
+      803: POSTER_ALBUM_BYTES,
+    },
+  }, async ({ page, streamRequests }) => {
+    const channelButton = page.locator("#channel-attachment > .tms-dl-btn");
+    const forwardButton = page.locator("#forward-attachment > .tms-dl-btn");
+    const albumButton = page.locator("#album-video-item > .tms-dl-btn");
+    const photoButton = page.locator("#photo-attachment > .tms-dl-btn");
+    await channelButton.waitFor({ state: "visible" });
+    await forwardButton.waitFor({ state: "visible" });
+    await albumButton.waitFor({ state: "visible" });
+    await photoButton.waitFor({ state: "visible" });
+    assert.equal(await page.locator("#channel-bubble .tms-dl-btn").count(), 1);
+    assert.equal(await page.locator("#forward-bubble .tms-dl-btn").count(), 1);
+    assert.equal(await page.locator("#album-video-item .tms-dl-btn").count(), 1);
+    assert.equal(await page.locator("#photo-bubble .tms-dl-btn").count(), 1);
+
+    const channelResult = await clickAndDownload(page, channelButton);
+    assert.equal(channelResult.fileName, "Starting Soon.mp4");
+    assert.deepEqual(channelResult.data, POSTER_CHANNEL_BYTES);
+
+    const forwardResult = await clickAndDownload(page, forwardButton);
+    assert.equal(forwardResult.fileName, "Forwarded Clip.mp4");
+    assert.deepEqual(forwardResult.data, POSTER_FORWARD_BYTES);
+
+    const albumResult = await clickAndDownload(page, albumButton);
+    assert.equal(albumResult.fileName, "Album Clip.mp4");
+    assert.deepEqual(albumResult.data, POSTER_ALBUM_BYTES);
+
+    const photoResult = await clickAndDownload(page, photoButton);
+    assert.equal(photoResult.fileName, "photo-9004.jpg");
+    assert.deepEqual(photoResult.data, PHOTO_A_BYTES);
+
+    for (const result of [channelResult, forwardResult, albumResult]) {
+      assert.notEqual(result.fileName, "photo.jpg");
+      assert.notDeepEqual(result.data, POSTER_JPEG_BYTES);
+    }
+
+    await page.waitForFunction(() =>
+      document.querySelectorAll('#tms-downloader-panel .tms-task[data-state="handedOff"]').length === 4
+    );
+    const videoRequests = streamRequests.filter((entry) => ["801", "802", "803"].includes(String(entry.options.location.id)));
+    assert.equal(videoRequests.length,
+      Math.ceil(POSTER_CHANNEL_BYTES.length / CHUNK_CAP) +
+      Math.ceil(POSTER_FORWARD_BYTES.length / CHUNK_CAP) +
+      Math.ceil(POSTER_ALBUM_BYTES.length / CHUNK_CAP));
+    assert.equal(streamRequests.length, videoRequests.length);
+    assert.equal(streamRequests.filter((entry) => String(entry.options.location.id) === "801").length,
+      Math.ceil(POSTER_CHANNEL_BYTES.length / CHUNK_CAP));
+    assert.equal(streamRequests.filter((entry) => String(entry.options.location.id) === "802").length,
+      Math.ceil(POSTER_FORWARD_BYTES.length / CHUNK_CAP));
+    assert.equal(streamRequests.filter((entry) => String(entry.options.location.id) === "803").length,
+      Math.ceil(POSTER_ALBUM_BYTES.length / CHUNK_CAP));
+    for (const request of streamRequests) {
+      assert.equal(request.options.location._, "inputDocumentFileLocation");
+      assert.equal(request.options.location.thumb_size, undefined);
+      assert.equal(request.options.mimeType, "video/mp4");
+      assert.match(request.range, /^bytes=\d+-\d+$/);
+      assert.equal(request.start, Number(request.range.match(/^bytes=(\d+)-/)[1]));
+    }
+    assert.equal(streamRequests.find((entry) => String(entry.options.location.id) === "801").options.fileName, "Starting Soon");
+    assert.equal(streamRequests.find((entry) => String(entry.options.location.id) === "802").options.fileName, "Forwarded Clip");
+    assert.equal(streamRequests.find((entry) => String(entry.options.location.id) === "803").options.fileName, "Album Clip");
+
+    const lookups = await page.evaluate(() => window.__posterLookups);
+    assert.ok(lookups.some((entry) => entry[0] === "peer" && entry[1] === -1001234500000 && entry[2] === 601));
+    assert.ok(lookups.some((entry) => entry[0] === "storage" && entry[1] === "-1001234500000_logs" && entry[2] === 603));
+    assert.ok(lookups.some((entry) => entry[0] === "peer" && entry[1] === 777 && entry[2] === 604));
+
+    const fileNames = await page.locator("#tms-downloader-panel .tms-filename").allTextContents();
+    assert.ok(fileNames.includes("Starting Soon.mp4"));
+    assert.ok(fileNames.includes("Forwarded Clip.mp4"));
+    assert.ok(fileNames.includes("Album Clip.mp4"));
+    assert.ok(fileNames.includes("photo-9004.jpg"));
+    assert.ok(!fileNames.includes("photo.jpg"));
+    assert.deepEqual(await page.evaluate(() => window.__posterClicks), {
+      channel: 0, forward: 0, album: 0, photo: 0, pointer: 0,
+    });
   });
 });
 
@@ -703,6 +874,62 @@ test("WebK viewer uses target.message for video and preserved captured context f
     assert.equal(streamRequests[0].options.location.id, 650);
     assert.equal(streamRequests[0].options.fileName, "Viewer Video");
     await page.locator('#tms-downloader-panel .tms-task[data-state="handedOff"]').waitFor({ state: "visible" });
+  });
+});
+
+test("WebK viewer resolves the target video document when only the poster image is mounted", { skip: SKIP }, async () => {
+  const html = htmlDocument({
+    head: NO_PICKER,
+    body: `
+      <div class="media-viewer-whole" id="viewer">
+        <div class="media-viewer-topbar">
+          <div class="media-viewer-title">Viewer</div>
+          <div class="media-viewer-buttons"><button type="button" id="native">Native</button></div>
+        </div>
+        <div class="media-viewer-movers">
+          <div class="media-viewer-aspecter"><img class="thumbnail" id="viewer-poster" alt=""></div>
+        </div>
+      </div>
+      <script>
+        const msgViewerPosterVideo = {
+          mid: 612, peerId: -100555,
+          media: {
+            _: "messageMediaDocument",
+            document: {
+              _: "document", id: 805, access_hash: "hash-805", dc_id: 2,
+              size: ${VIEWER_POSTER_VIDEO_BYTES.length}, mime_type: "video/mp4",
+              file_name: "Poster Viewer Video", file_reference: [5, 6, 7], type: "video"
+            }
+          }
+        };
+        window.appMediaViewer = { target: { message: msgViewerPosterVideo } };
+        document.getElementById("viewer-poster").src = __tmsBlobUrl("${POSTER_JPEG_BYTES.toString("base64")}", "image/jpeg");
+      </script>
+    `,
+  });
+
+  await withFixture({
+    path: "/k/viewer-poster-video",
+    html,
+    streamPayloads: { 805: VIEWER_POSTER_VIDEO_BYTES },
+  }, async ({ page, streamRequests }) => {
+    const viewerButton = page.locator("#viewer .media-viewer-buttons > .tms-viewer-btn");
+    await viewerButton.waitFor({ state: "visible" });
+    const result = await clickAndDownload(page, viewerButton);
+    assert.equal(result.fileName, "Poster Viewer Video.mp4");
+    assert.deepEqual(result.data, VIEWER_POSTER_VIDEO_BYTES);
+    assert.notDeepEqual(result.data, POSTER_JPEG_BYTES);
+    assert.equal(streamRequests.length, Math.ceil(VIEWER_POSTER_VIDEO_BYTES.length / CHUNK_CAP));
+    assert.equal(streamRequests[0].options.location.id, 805);
+    assert.equal(streamRequests[0].options.location._, "inputDocumentFileLocation");
+    assert.equal(streamRequests[0].options.mimeType, "video/mp4");
+    for (const request of streamRequests) {
+      assert.equal(request.options.location.thumb_size, undefined);
+    }
+    await page.locator('#tms-downloader-panel .tms-task[data-state="handedOff"]').waitFor({ state: "visible" });
+    const fileNames = await page.locator("#tms-downloader-panel .tms-filename").allTextContents();
+    assert.ok(fileNames.includes("Poster Viewer Video.mp4"));
+    assert.ok(!fileNames.includes("photo.jpg"));
   });
 });
 
