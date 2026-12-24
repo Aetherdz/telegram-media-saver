@@ -119,7 +119,7 @@ npm run build          # builds dist/ (Chromium) and dist-firefox/ (Firefox 128+
 npm test               # build + all 63 tests (unit, API, site, browser)
 ```
 
-Then load `dist/` through **Load unpacked** (or `dist-firefox/` from `about:debugging` for Firefox). Requires Node.js 22 or newer (what CI uses); for the browser tests, a Chromium binary is located automatically — if it isn't, point `CHROME_PATH` at your Chrome or Chromium executable. Other scripts: `npm run check`, `npm run test:unit`, `npm run test:browser`, `npm run icons`, `npm run chart`.
+Then load `dist/` through **Load unpacked** (or `dist-firefox/` from `about:debugging` for Firefox). Requires Node.js 22 or newer (what CI uses); for the browser tests, a Chromium binary is located automatically — if it isn't, point `CHROME_PATH` at your Chrome or Chromium executable. Other scripts: `npm run check`, `npm run test:unit`, `npm run test:browser`, `npm run icons`, `npm run bench:links`.
 
 ```text
 src/core.js           download engine (UMD): tasks, Range requests, filenames, i18n, settings
@@ -128,7 +128,7 @@ src/bridge.js         ISOLATED-world bridge: forwards popup messages into the pa
 popup/                toolbar popup (HTML/CSS/JS with local fonts)
 manifest.json         MV3 manifest — no permissions, world: "MAIN", document_start
 scripts/build.mjs     builds dist/ (Chromium) and dist-firefox/ (Firefox 128+)
-scripts/readme-chart.mjs  rebuilds the README release-downloads chart from GitHub Releases
+scripts/bench-public-links.mjs  measures public-link fetch times for the README comparison chart
 docs/                 the website (tdl.aether-dz.cv) + the Vercel link resolver in docs/api/resolve.js
 tests/                63 tests: unit, API, site and real-Chromium Playwright tests
 ```
@@ -195,16 +195,6 @@ If Telegram Media Saver saves you a download, **a ⭐ on this repo helps more pe
 روابط سريعة: [الموقع](https://tdl.aether-dz.cv/) · [الأمثلة](https://tdl.aether-dz.cv/examples.html) · [المزايا](https://tdl.aether-dz.cv/features.html) · [دليل التثبيت](https://tdl.aether-dz.cv/install.html) · [الأسئلة الشائعة](https://tdl.aether-dz.cv/faq.html) · [أحدث إصدار](https://github.com/Aetherdz/telegram-media-saver/releases/latest) · [المشاكل والمقترحات](https://github.com/Aetherdz/telegram-media-saver/issues)
 
 > لا تتجاوز الإضافة أي قيود حساب أو عضوية؛ تنزّل فقط ما يستطيع حسابك مشاهدته أصلًا. المشروع غير تابع لتيليجرام.
-
-## 📈 Release downloads
-
-<p align="center">
-  <a href="https://github.com/Aetherdz/telegram-media-saver/releases">
-    <img src="docs/assets/readme-downloads.svg" width="700" alt="Release downloads chart: cumulative GitHub downloads across every published release">
-  </a>
-</p>
-
-<p align="center"><sub>Real numbers from the GitHub Releases API, refreshed after every release and daily by <a href=".github/workflows/readme-chart.yml"><code>readme-chart.yml</code></a>.</sub></p>
 
 ## 📄 License
 
