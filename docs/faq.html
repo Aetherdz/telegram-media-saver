@@ -7,6 +7,7 @@
   <meta name="description" content="أجوبة صريحة عن Telegram Media Saver: القنوات المقيّدة، الخصوصية والصلاحيات، صور Web K، طريقة التنزيل، الأعطال، التحديث، والترخيص." data-en-content="Plain answers about Telegram Media Saver: restricted channels, privacy and permissions, Web K photos, how downloads work, failures, updates, and licensing.">
   <meta name="theme-color" content="#040b18">
   <meta name="color-scheme" content="dark">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="https://tdl.aether-dz.cv/faq.html">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icon32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="assets/icon16.png">
@@ -48,6 +49,155 @@
 })();
 </script>
   <script src="app.js" defer></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "FAQPage",
+      "@id": "https://tdl.aether-dz.cv/faq.html#webpage",
+      "url": "https://tdl.aether-dz.cv/faq.html",
+      "name": "FAQ — Telegram Media Saver",
+      "description": "Plain answers about Telegram Media Saver: restricted channels, privacy and permissions, Web K photos, how downloads work, failures, updates, and licensing.",
+      "isPartOf": {
+        "@id": "https://tdl.aether-dz.cv/#website"
+      },
+      "inLanguage": [
+        "ar",
+        "en"
+      ],
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "ما هي Telegram Media Saver بالضبط؟",
+          "alternateName": "What exactly is Telegram Media Saver?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "إضافة Chrome مبنية على Manifest V3 تضيف أزرار تنزيل مرئية لوسائط تيليجرام ويب في Web K و Web A — الفيديو والصور والألبومات والمستندات والرسائل الصوتية — وتنزّلها داخل المتصفح. هي إضافة شخصية مفتوحة المصدر وليست منتجًا رسميًا من تيليجرام."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "هل الإضافة موجودة على متجر Chrome؟",
+          "alternateName": "Is it on the Chrome Web Store?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "لا. هي إضافة شخصية مفتوحة المصدر تُثبّت يدويًا عبر Load unpacked من صفحة الإضافات بعد تفعيل «وضع المطور»، أو يمكنك بناؤها بنفسك من الكود الموجود على GitHub."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "هل تتجاوز قيود الحفظ أو الاشتراكات؟",
+          "alternateName": "Does it bypass restrictions or memberships?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "لا. تنزّل فقط المحتوى الذي يستطيع حسابك المسجّل مشاهدته — بما فيه الوسائط في القنوات التي يكون فيها زر الحفظ في تيليجرام معطّلًا. لا تتجاوز جدران الدفع ولا القنوات الخاصة التي لا تملك صلاحيتها."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "هل تنزّل وسائط القنوات المقيّدة فعلًا؟",
+          "alternateName": "Does it really download media in restricted channels?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "نعم، ما دمت تستطيع مشاهدة الوسائط في القناة بحسابك. الإضافة تضيف زرًا خاصًا بها فوق الوسائط وتنزّلها عبر نفس واجهات الصفحة، حتى عندما يكون زر الحفظ الرسمي في تيليجرام مخفيًا أو معطّلًا."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "كيف تُنزّل صور Web K بدون stream؟",
+          "alternateName": "How are Web K photos downloaded without stream?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "صور Web K تكون أصلًا محمّلة كروابط blob داخل الصفحة، لذلك تجلبها الإضافة مباشرة وتحفظها بالاسم photo-<id>.jpg. أما الفيديو والصوت والمستندات فتُنزّل عبر مسار stream/ مع طلبات Range."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "ما الذي يحدث عند الضغط على زر التنزيل؟",
+          "alternateName": "What happens when I press the download button?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "تُجلب الوسائط على أجزاء Range بحجم 4 MB مع عرض التقدّم والسرعة والوقت المتبقي في اللوحة، ثم تُدمج الأجزاء وتُحفظ باسم الملف الأصلي. عند توفر منتقي الملفات في المتصفح يمكنك اختيار مكان الحفظ، وإلا تُحفظ كتنزيل عادي."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "لماذا يفشل تنزيل بعض الملفات؟",
+          "alternateName": "Why does a download sometimes fail?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "إذا رفض الخادم الطلب، أو انتهت صلاحية مرجع الملف (file_reference)، أو تغيّرت واجهة تيليجرام، تعرض اللوحة خطأ واضحًا مع زر إعادة المحاولة. أعد فتح المحادثة أو حدّث الصفحة ثم حاول مرة أخرى."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "هل تجمع الإضافة أي بيانات؟",
+          "alternateName": "Does the extension collect any data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "لا يوجد خادم خاص بالإضافة ولا تحليلات ولا تتبّع. الطلبات تذهب إلى خوادم تيليجرام كما يفعل المتصفح أصلًا، وإعدادات اللغة واللوحة تُحفظ في localStorage فقط."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "هل تعمل على Firefox أو Brave أو Opera؟",
+          "alternateName": "Does it work on Firefox, Brave or Opera?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "نعم على الحاسوب: حزمة Chromium (telegram-media-saver-v1.0.2.zip) تعمل على Chrome وChromium وEdge وBrave وOpera 111+، وحزمة Firefox المنفصلة (telegram-media-saver-firefox-v1.0.2.zip) تدعم Firefox 128+ عبر about:debugging. غير مخصّصة لـ Chrome للأندرويد ولا لـ Safari."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "كيف أغيّر لغة واجهة الإضافة؟",
+          "alternateName": "How do I change the extension language?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "تتبع لغة المتصفح تلقائيًا. لتغييرها يدويًا: افتح لوحة التنزيلات، اضغط زر الإعدادات (الترس)، ثم اختر العربية أو English أو تلقائي."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "كيف أحدّث الإضافة؟",
+          "alternateName": "How do I update the extension?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "نزّل ملف ZIP الجديد من صفحة الإصدارات، استخرجه فوق نفس المجلد، ثم اضغط زر إعادة التحميل على الإضافة في صفحة chrome://extensions، وأعد تحميل تيليجرام ويب."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "هل هي للاستخدام الشخصي؟ وما ترخيصها؟",
+          "alternateName": "Is it for personal use, and what is its license?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "نعم. هي إضافة شخصية مرخّصة بـ GPL-3.0-or-later. استخدمها مع المحتوى الذي يحق لك تنزيله."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://tdl.aether-dz.cv/faq.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://tdl.aether-dz.cv/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "FAQ",
+          "item": "https://tdl.aether-dz.cv/faq.html"
+        }
+      ]
+    }
+  ]
+}
+  </script>
 </head>
 <body class="page-faq">
 <a class="skip-link" href="#main" data-en="Skip to content">تجاوز إلى المحتوى</a>

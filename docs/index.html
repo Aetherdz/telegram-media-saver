@@ -7,6 +7,7 @@
   <meta name="description" content="إضافة Chrome وChromium (Manifest V3) تضيف زر تنزيل على الفيديو والصور والألبومات والمستندات والرسائل الصوتية في Telegram Web K و Web A، بما فيها القنوات المقيّدة. بدون صلاحيات، عربي وEnglish، مرخّصة GPL-3.0." data-en-content="A Chrome/Chromium MV3 extension that adds download buttons to videos, photos, albums, documents and voice notes on Telegram Web K and Web A, including channels where saving is restricted. No permissions, Arabic and English, GPL-3.0.">
   <meta name="theme-color" content="#040b18">
   <meta name="color-scheme" content="dark">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="https://tdl.aether-dz.cv/">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icon32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="assets/icon16.png">
@@ -48,6 +49,78 @@
 })();
 </script>
   <script src="app.js" defer></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://tdl.aether-dz.cv/#website",
+      "url": "https://tdl.aether-dz.cv/",
+      "name": "Telegram Media Saver",
+      "description": "A personal Chrome MV3 extension that adds real download buttons to Telegram Web K and Web A media — including channels where saving is restricted. No permissions, in-browser downloads, Arabic and English.",
+      "inLanguage": [
+        "ar",
+        "en"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://tdl.aether-dz.cv/#webpage",
+      "url": "https://tdl.aether-dz.cv/",
+      "name": "Telegram Media Saver — Download Telegram media, even in restricted channels",
+      "description": "A Chrome/Chromium MV3 extension that adds download buttons to videos, photos, albums, documents and voice notes on Telegram Web K and Web A, including channels where saving is restricted. No permissions, Arabic and English, GPL-3.0.",
+      "isPartOf": {
+        "@id": "https://tdl.aether-dz.cv/#website"
+      },
+      "inLanguage": [
+        "ar",
+        "en"
+      ],
+      "mainEntity": {
+        "@id": "https://tdl.aether-dz.cv/#software"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://tdl.aether-dz.cv/#software",
+      "name": "Telegram Media Saver",
+      "description": "A Chrome/Chromium MV3 extension that adds download buttons to videos, photos, albums, documents and voice notes on Telegram Web K and Web A, including channels where saving is restricted. No permissions, Arabic and English, GPL-3.0.",
+      "url": "https://tdl.aether-dz.cv/",
+      "downloadUrl": "https://github.com/Aetherdz/telegram-media-saver/releases/latest/download/telegram-media-saver-v1.0.2.zip",
+      "softwareVersion": "1.0.2",
+      "operatingSystem": "Desktop: Chrome, Chromium, Edge, Brave, Opera 111+, Firefox 128+",
+      "applicationCategory": "BrowserApplication",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "license": "https://github.com/Aetherdz/telegram-media-saver/blob/main/LICENSE",
+      "image": "https://tdl.aether-dz.cv/assets/preview-chat-en.webp",
+      "inLanguage": [
+        "ar",
+        "en"
+      ],
+      "sameAs": "https://github.com/Aetherdz/telegram-media-saver",
+      "softwareHelp": "https://tdl.aether-dz.cv/install.html",
+      "featureList": [
+        "Download buttons on videos, photos, albums, documents and voice notes in Telegram Web K and Web A",
+        "Chunked 4 MB Range downloads with progress, speed and ETA",
+        "Cancel and retry, with a panel that keeps the last 20 tasks",
+        "Correct filenames and extensions",
+        "Download button in the media viewer and Telegram stories",
+        "Arabic and English interface with RTL support",
+        "Zero permissions and no server",
+        "Chrome, Chromium, Edge, Brave and Opera 111+, plus a separate Firefox 128+ package"
+      ],
+      "isPartOf": {
+        "@id": "https://tdl.aether-dz.cv/#website"
+      }
+    }
+  ]
+}
+  </script>
 </head>
 <body class="page-home">
 <a class="skip-link" href="#main" data-en="Skip to content">تجاوز إلى المحتوى</a>
