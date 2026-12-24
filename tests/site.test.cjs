@@ -117,12 +117,20 @@ test("old hosts point and redirect to the short domain", () => {
   const redirects = JSON.parse(read("vercel.json")).redirects;
   const legacy = redirects.find((rule) => (rule.has || []).some((cond) => cond.type === "host"));
   assert.ok(legacy, "vercel.json has a host redirect");
-  assert.equal(legacy.source, "/:path*");
-  assert.equal(legacy.destination, "https://tdl.aether-dz.cv/:path*");
-  assert.equal(legacy.permanent, true);
-  assert.ok(legacy.has.some((cond) => cond.type === "host" && /telegram-media-saver-eight/.test(cond.value)));
+  const legacyPaths = redirects.find((rule) => rule.source === "/:path*" &&
+    (rule.has || []).some((cond) => cond.type === "host" && /telegram-media-saver-eight/.test(cond.value)));
+  assert.ok(legacyPaths, "vercel.json redirects every path on the legacy host");
+  assert.equal(legacyPaths.destination, "https://tdl.aether-dz.cv/:path*");
+  assert.equal(legacyPaths.permanent, true);
+  assert.ok(legacyPaths.has.some((cond) => cond.type === "host" && /telegram-media-saver-eight/.test(cond.value)));
+  const legacyRoot = redirects.find((rule) => rule.source === "/" &&
+    (rule.has || []).some((cond) => cond.type === "host" && /telegram-media-saver-eight/.test(cond.value)));
+  assert.ok(legacyRoot, "vercel.json redirects the legacy host root explicitly");
+  assert.equal(legacyRoot.destination, "https://tdl.aether-dz.cv/");
+  assert.equal(legacyRoot.permanent, true);
   const app = read("app.js");
-  assert.ok(app.includes('location.hostname !== "aetherdz.github.io"'));
+  assert.ok(app.includes('"aetherdz.github.io"'));
+  assert.ok(app.includes('"telegram-media-saver-eight.vercel.app"'));
   assert.ok(app.includes("location.replace"));
   assert.ok(app.includes("https://tdl.aether-dz.cv"));
   assert.ok(app.includes("IntersectionObserver"), "reveals animate on scroll");

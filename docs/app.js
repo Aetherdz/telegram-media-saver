@@ -12,14 +12,21 @@
   function t(ar, en) { return currentLang === "en" ? en : ar; }
 
   // -------------------------------------------------------------------------
-  // Old GitHub Pages host -> short domain
+  // Old hosts (GitHub Pages and the legacy Vercel host) -> short domain
   // -------------------------------------------------------------------------
   function redirectLegacyHost() {
-    if (location.hostname !== "aetherdz.github.io") return false;
-    var prefix = "/telegram-media-saver";
+    var host = location.hostname;
     var pathname = location.pathname || "/";
-    if (pathname !== prefix && pathname.indexOf(prefix + "/") !== 0) return false;
-    var rest = pathname.slice(prefix.length) || "/";
+    var rest = null;
+    if (host === "aetherdz.github.io") {
+      var prefix = "/telegram-media-saver";
+      if (pathname !== prefix && pathname.indexOf(prefix + "/") !== 0) return false;
+      rest = pathname.slice(prefix.length) || "/";
+    } else if (host === "telegram-media-saver-eight.vercel.app") {
+      rest = pathname;
+    } else {
+      return false;
+    }
     if (rest === "/index.html" || rest === "/") rest = "/";
     location.replace("https://tdl.aether-dz.cv" + rest + location.search + location.hash);
     return true;

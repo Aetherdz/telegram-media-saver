@@ -1,6 +1,17 @@
 {
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "telegram-media-saver-eight\\.vercel\\.app"
+        }
+      ],
+      "destination": "https://tdl.aether-dz.cv/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
