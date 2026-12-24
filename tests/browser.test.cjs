@@ -1,0 +1,793 @@
+"use strict";
+
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { mkdtemp, readFile, rm } = require("node:fs/promises");
+const { chromium } = require("playwright-core");
+
+const ROOT = path.resolve(__dirname, "..");
+const DIST = path.join(ROOT, "dist");
+const TMP_ROOT = fs.existsSync("/tmp/opencode") ? "/tmp/opencode" : os.tmpdir();
+const CHUNK_CAP = 7;
+const REQUEST_CHUNK = 4 * 1024 * 1024;
+
+function findChrome() {
+  const candidates = [];
+  if (process.env.CHROME_PATH) candidates.push(process.env.CHROME_PATH);
+  try {
+    const bundled = chromium.executablePath();
+    if (bundled) candidates.push(bundled);
+  } catch {
+    // playwright-core has no bundled path without downloaded browsers.
+  }
+  const browserDirs = [
+    path.join(TMP_ROOT, "pw-browsers"),
+    path.join(os.homedir(), ".cache", "ms-playwright"),
+  ];
+  for (const dir of browserDirs) {
+    if (!fs.existsSync(dir)) continue;
+    const entries = fs.readdirSync(dir).filter((name) => name.startsWith("chromium-")).sort().reverse();
+    for (const entry of entries) {
+      for (const relative of [
+        "chrome-linux64/chrome",
+        "chrome-linux/chrome",
+        "chrome-linux/headless_shell",
+      ]) {
+        candidates.push(path.join(dir, entry, relative));
+      }
+    }
+  }
+  candidates.push(
+    "/usr/bin/google-chrome",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+  );
+  return candidates.find((candidate) => candidate && fs.existsSync(candidate)) || null;
+}
+
+const CHROME_PATH = findChrome();
+const SKIP = CHROME_PATH ? false : "Chromium/Chrome executable not found; set CHROME_PATH to run browser tests";
+
+const B64_HELPER = `
+  function __tmsBlobUrl(b64, type) {
+    const binary = atob(b64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return URL.createObjectURL(new Blob([bytes], { type }));
+  }
+`;
+
+const NO_PICKER = `
+  Object.defineProperty(window, "showSaveFilePicker", {
+    value: undefined,
+    configurable: true,
+    writable: true
+  });
+`;
+
+const BASE_CSS = `
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px; background: #e9eef5; color: #111827; font-family: system-ui, sans-serif; }
+  .bubble { position: relative; background: #fff; border-radius: 12px; padding: 8px; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.16); }
+  .attachment.media-container { position: relative; display: block; width: 320px; height: 180px; border-radius: 10px; background: #05070a; }
+  .attachment.media-container video, .attachment.media-container img.media-photo { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; background: #05070a; }
+  .bubble.is-album .attachment { display: flex; gap: 4px; width: 304px; height: 150px; background: transparent; overflow: hidden; }
+  .album-item { position: relative; flex: 1 1 0; overflow: hidden; background: #111827; border-radius: 6px; }
+  .album-item img.media-photo { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+  .bubble.round { width: 200px; height: 200px; padding: 0; border-radius: 50%; background: transparent; box-shadow: none; }
+  .bubble.round .attachment.media-container { width: 200px; height: 200px; border-radius: 50%; background: #0f2740; }
+  .media-round { position: absolute; inset: 0; }
+  .media-round video { display: block; width: 100%; height: 100%; border-radius: 50%; background: #0f2740; object-fit: cover; }
+  .document-container { width: 320px; }
+  .document { position: relative; display: flex; flex-direction: column; justify-content: center; width: 320px; height: 70px; padding: 8px 40px 8px 72px; background: #f5f7fa; border-radius: 8px; }
+  .doc-icon { position: absolute; left: 12px; top: 12px; width: 46px; height: 46px; border-radius: 8px; background: #2b7fff; }
+  audio-element { position: relative; display: block; width: 320px; height: 58px; background: #eef4ff; border-radius: 8px; }
+  audio-element audio { display: none; }
+  .media-viewer-whole { position: fixed; inset: 0; z-index: 500; background: rgba(0,0,0,.9); color: #fff; }
+  .media-viewer-topbar { position: absolute; top: 0; left: 0; right: 0; height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; z-index: 2; }
+  .media-viewer-buttons { display: flex; gap: 8px; align-items: center; }
+  .media-viewer-movers { position: absolute; inset: 64px 0 44px; display: flex; align-items: center; justify-content: center; }
+  .media-viewer-aspecter { position: relative; width: 420px; height: 260px; background: #111; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .media-viewer-aspecter video { width: 360px; height: 200px; background: #000; }
+  .media-viewer-aspecter img.thumbnail { width: 320px; height: 220px; object-fit: contain; background: #222; }
+  [data-testid="message-video"] { position: relative; width: 320px; height: 180px; margin-bottom: 18px; background: #05070a; }
+  [data-testid="message-video"] video.full-media { display: block; width: 100%; height: 100%; background: #05070a; }
+  [data-testid="message-photo"] { position: relative; width: 240px; height: 160px; margin-bottom: 18px; background: #111827; }
+  [data-testid="message-photo"] img.full-media { display: block; width: 100%; height: 100%; object-fit: cover; }
+  #MediaViewer { position: fixed; inset: 0; z-index: 500; background: #111827; color: #fff; display: flex; flex-direction: column; }
+  .MediaViewerActions { height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #1f2937; }
+  .MediaViewerSlide--active { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
+  .VideoPlayer video { width: 400px; height: 225px; background: #000; }
+  .VideoPlayerControls { position: absolute; bottom: 20px; left: 20px; right: 20px; }
+  .VideoPlayerControls .buttons { display: flex; align-items: center; gap: 8px; }
+  .VideoPlayerControls .spacer { flex: 1; }
+`;
+
+function htmlDocument({ head = "", body = "" }) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Telegram Web fixture</title>
+<style>${BASE_CSS}</style>
+<script>${B64_HELPER}${head}</script>
+</head>
+<body>
+${body}
+</body>
+</html>`;
+}
+
+async function withFixture(fixture, fn) {
+  const userDataDir = await mkdtemp(path.join(TMP_ROOT, "tms-profile-"));
+  const downloadsDir = await mkdtemp(path.join(TMP_ROOT, "tms-downloads-"));
+  const payloads = new Map(
+    Object.entries(fixture.streamPayloads || {}).map(([key, value]) => [String(key), Buffer.from(value)])
+  );
+  let context = null;
+  try {
+    context = await chromium.launchPersistentContext(userDataDir, {
+      executablePath: CHROME_PATH,
+      headless: true,
+      locale: "ar-SA",
+      acceptDownloads: true,
+      downloadsPath: downloadsDir,
+      viewport: { width: 1100, height: 820 },
+      args: [
+        `--disable-extensions-except=${DIST}`,
+        `--load-extension=${DIST}`,
+        "--no-sandbox",
+        "--disable-dev-shm-usage",
+      ],
+    });
+
+    const streamRequests = [];
+
+    await context.route("https://web.telegram.org/**", async (route) => {
+      const request = route.request();
+      const url = new URL(request.url());
+      if (url.pathname === fixture.path) {
+        return route.fulfill({
+          status: 200,
+          headers: { "Content-Type": "text/html; charset=utf-8" },
+          body: fixture.html,
+        });
+      }
+      if (url.pathname === "/favicon.ico") {
+        return route.fulfill({ status: 204, body: "" });
+      }
+      const streamIndex = url.pathname.indexOf("/stream/");
+      if (streamIndex !== -1) {
+        let options = null;
+        try {
+          options = JSON.parse(decodeURIComponent(url.pathname.slice(streamIndex + "/stream/".length)));
+        } catch {
+          options = null;
+        }
+        const range = request.headers()["range"] || null;
+        if (!options || options.location?._ !== "inputDocumentFileLocation") {
+          return route.fulfill({ status: 400, headers: { "Content-Type": "text/plain" }, body: "bad options" });
+        }
+        const data = payloads.get(String(options.location.id));
+        const record = { options, range, url: request.url() };
+        streamRequests.push(record);
+        if (!data) {
+          return route.fulfill({ status: 404, headers: { "Content-Type": "text/plain" }, body: "unknown doc" });
+        }
+        const match = /^bytes=(\d+)-(\d+)$/.exec(range || "");
+        if (!match) {
+          return route.fulfill({ status: 400, headers: { "Content-Type": "text/plain" }, body: "range required" });
+        }
+        const start = Number(match[1]);
+        const requestedEnd = Number(match[2]);
+        if (start >= data.length) {
+          return route.fulfill({
+            status: 416,
+            headers: { "Content-Range": `bytes */${data.length}` },
+            body: "",
+          });
+        }
+        const end = Math.min(requestedEnd, data.length - 1, start + CHUNK_CAP - 1);
+        const slice = data.subarray(start, end + 1);
+        record.start = start;
+        record.end = end;
+        return route.fulfill({
+          status: 206,
+          headers: {
+            "Content-Type": "application/octet-stream",
+            "Content-Length": String(slice.length),
+            "Content-Range": `bytes ${start}-${end}/${data.length}`,
+            "Accept-Ranges": "bytes",
+          },
+          body: slice,
+        });
+      }
+      return route.fulfill({ status: 404, headers: { "Content-Type": "text/plain" }, body: "not found" });
+    });
+
+    const page = context.pages()[0] || (await context.newPage());
+    const pageErrors = [];
+    const consoleErrors = [];
+    page.on("pageerror", (error) => pageErrors.push(error.message || String(error)));
+    page.on("console", (message) => {
+      if (message.type() !== "error") return;
+      if (/\[TMS\]|Uncaught/.test(message.text())) consoleErrors.push(message.text());
+    });
+
+    await page.goto("https://web.telegram.org" + fixture.path, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector("#tms-downloader-panel", { state: "attached", timeout: 8000 });
+
+    await fn({ context, page, streamRequests, pageErrors, consoleErrors });
+
+    assert.deepEqual(pageErrors, []);
+    assert.deepEqual(consoleErrors, []);
+  } finally {
+    if (context) await context.close().catch(() => {});
+    await rm(userDataDir, { recursive: true, force: true }).catch(() => {});
+    await rm(downloadsDir, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
+async function clickAndDownload(page, locator) {
+  const [download] = await Promise.all([
+    page.waitForEvent("download", { timeout: 15000 }),
+    locator.click(),
+  ]);
+  const filePath = await download.path();
+  return {
+    fileName: download.suggestedFilename(),
+    data: await readFile(filePath),
+  };
+}
+
+const VIDEO_BYTES = Buffer.from("Restricted channel video payload :: 0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ", "utf8");
+const ROUND_BYTES = Buffer.from("Round video note bytes 123456789", "utf8");
+const PHOTO_A_BYTES = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x02, 0x03]);
+const PHOTO_B_BYTES = Buffer.from([0xff, 0xd8, 0xff, 0xe1, 0x00, 0x16, 0x45, 0x78, 0x69, 0x66, 0x00, 0x00, 0x4d, 0x4d, 0x00, 0x2a, 0xaa, 0xbb, 0xcc]);
+const DOC_BYTES = Buffer.from("%PDF-1.4 test report payload", "utf8");
+const VOICE_BYTES = Buffer.from("OggS voice message payload bytes", "utf8");
+const ORIG_PHOTO_BYTES = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66]);
+const VIEWER_PHOTO_BYTES = Buffer.from([0xff, 0xd8, 0xff, 0xe2, 0x77, 0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0x12, 0x34]);
+const VIEWER_VIDEO_BYTES = Buffer.from("Viewer target message video stream payload across chunks", "utf8");
+const WEBA_VIDEO_BYTES = Buffer.from("WebA inline video payload bytes 0123456789", "utf8");
+const WEBA_PHOTO_BYTES = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0xfe, 0xed, 0xfa, 0xce, 0x01, 0x02, 0x03, 0x04]);
+const WEBA_VIEWER_VIDEO_BYTES = Buffer.from("WebA viewer video payload bytes ABCDEFGHIJK", "utf8");
+
+test("WebK restricted-channel video and round note download through capped stream ranges with Arabic RTL panel", { skip: SKIP }, async () => {
+  const html = htmlDocument({
+    head: NO_PICKER,
+    body: `
+      <div class="bubble" id="video-bubble" data-mid="101" data-peer-id="-1001234567890">
+        <div class="attachment media-container" id="video-attachment">
+          <video class="media-video" id="video-el" muted loop playsinline></video>
+        </div>
+      </div>
+      <div class="bubble round" id="round-bubble" data-mid="103" data-peer-id="-1001234567890">
+        <div class="attachment media-container" id="round-attachment">
+          <div class="media-round" id="round-wrap" data-mid="103" data-peer-id="-1001234567890" style="border-radius:50%">
+            <video class="media-video" id="round-video" muted loop playsinline></video>
+          </div>
+        </div>
+      </div>
+      <script>
+        const msgVideo = {
+          mid: 101, peerId: -1001234567890,
+          media: {
+            _: "messageMediaDocument",
+            document: {
+              _: "document", id: 501, access_hash: "hash-501", dc_id: 2,
+              size: ${VIDEO_BYTES.length}, mime_type: "video/mp4",
+              file_name: "Restricted Clip", file_reference: [1, 2, 3], type: "video"
+            }
+          }
+        };
+        const msgRound = {
+          mid: 103, peerId: -1001234567890,
+          media: {
+            _: "messageMediaDocument",
+            document: {
+              _: "document", id: 503, access_hash: "hash-503", dc_id: 2,
+              size: ${ROUND_BYTES.length}, mime_type: "video/mp4",
+              file_name: "Round Note", file_reference: [4, 5], type: "round"
+            }
+          }
+        };
+        window.__apiCalls = [];
+        window.apiManagerProxy = {
+          getMessageByPeer(peerId, mid) {
+            window.__apiCalls.push([peerId, mid]);
+            if (peerId === -1001234567890 && mid === 101) return msgVideo;
+            return undefined;
+          }
+        };
+        document.getElementById("round-wrap").message = msgRound;
+        window.__clicks = { bubble: 0, round: 0, pointer: 0 };
+        document.getElementById("video-bubble").addEventListener("click", () => window.__clicks.bubble++);
+        document.getElementById("video-bubble").addEventListener("pointerdown", () => window.__clicks.pointer++);
+        document.getElementById("round-bubble").addEventListener("click", () => window.__clicks.round++);
+        document.getElementById("round-bubble").addEventListener("pointerdown", () => window.__clicks.pointer++);
+      </script>
+    `,
+  });
+
+  await withFixture({
+    path: "/k/",
+    html,
+    streamPayloads: { 501: VIDEO_BYTES, 503: ROUND_BYTES },
+  }, async ({ page, streamRequests }) => {
+    const videoButton = page.locator("#video-attachment > .tms-dl-btn");
+    const roundButton = page.locator("#round-wrap > .tms-dl-btn");
+    await videoButton.waitFor({ state: "visible" });
+    await roundButton.waitFor({ state: "visible" });
+    assert.equal(await page.locator("#video-bubble .tms-dl-btn").count(), 1);
+    assert.equal(await page.locator("#round-bubble .tms-dl-btn").count(), 1);
+
+    assert.equal(await videoButton.getAttribute("title"), "تنزيل الوسائط");
+    assert.equal(await videoButton.getAttribute("aria-label"), "تنزيل الوسائط");
+    assert.equal(await videoButton.getAttribute("lang"), "ar");
+    const panel = page.locator("#tms-downloader-panel");
+    assert.equal(await panel.getAttribute("dir"), "rtl");
+    assert.equal(await panel.getAttribute("lang"), "ar");
+    assert.equal(await panel.getAttribute("aria-label"), "تنزيلات الوسائط");
+
+    const roundBox = await roundButton.boundingBox();
+    const roundWrapBox = await page.locator("#round-wrap").boundingBox();
+    assert.ok(roundBox && roundBox.width > 0 && roundBox.height > 0);
+    assert.ok(roundWrapBox);
+    assert.ok(roundBox.x >= roundWrapBox.x);
+    assert.ok(roundBox.y >= roundWrapBox.y);
+    assert.ok(roundBox.x + roundBox.width <= roundWrapBox.x + roundWrapBox.width + 0.5);
+    assert.ok(roundBox.y + roundBox.height <= roundWrapBox.y + roundWrapBox.height + 0.5);
+
+    const videoResult = await clickAndDownload(page, videoButton);
+    assert.equal(videoResult.fileName, "Restricted Clip.mp4");
+    assert.deepEqual(videoResult.data, VIDEO_BYTES);
+
+    const roundResult = await clickAndDownload(page, roundButton);
+    assert.equal(roundResult.fileName, "Round Note.mp4");
+    assert.deepEqual(roundResult.data, ROUND_BYTES);
+
+    await page.waitForFunction(() =>
+      document.querySelectorAll('#tms-downloader-panel .tms-task[data-state="handedOff"]').length === 2
+    );
+
+    const videoRequests = streamRequests.filter((entry) => String(entry.options.location.id) === "501");
+    const roundRequests = streamRequests.filter((entry) => String(entry.options.location.id) === "503");
+    assert.equal(videoRequests.length, Math.ceil(VIDEO_BYTES.length / CHUNK_CAP));
+    assert.equal(roundRequests.length, Math.ceil(ROUND_BYTES.length / CHUNK_CAP));
+    assert.ok(streamRequests.length === videoRequests.length + roundRequests.length);
+    for (const request of streamRequests) {
+      assert.equal(request.options.location._, "inputDocumentFileLocation");
+      assert.equal(request.options.location.thumb_size, undefined);
+      assert.match(request.range, /^bytes=\d+-\d+$/);
+      assert.equal(request.start, Number(request.range.match(/^bytes=(\d+)-/)[1]));
+    }
+    assert.equal(videoRequests[0].range, `bytes=0-${REQUEST_CHUNK - 1}`);
+    assert.equal(roundRequests[0].range, `bytes=0-${REQUEST_CHUNK - 1}`);
+    assert.equal(videoRequests[0].options.mimeType, "video/mp4");
+    assert.equal(videoRequests[0].options.location.id, 501);
+    assert.equal(roundRequests[0].options.location.id, 503);
+    assert.equal(roundRequests[0].options.fileName, "Round Note");
+
+    assert.deepEqual(await page.evaluate(() => window.__clicks), { bubble: 0, round: 0, pointer: 0 });
+    const apiCalls = await page.evaluate(() => window.__apiCalls);
+    assert.ok(apiCalls.some(([peerId, mid]) => peerId === -1001234567890 && mid === 101));
+
+    assert.equal(await panel.locator(".tms-panel-title").textContent(), "التنزيلات");
+    const fileNames = await panel.locator(".tms-filename").allTextContents();
+    assert.ok(fileNames.includes("Restricted Clip.mp4"));
+    assert.ok(fileNames.includes("Round Note.mp4"));
+    assert.equal(await panel.locator(".tms-task-state").first().textContent(), "أُرسل إلى المتصفح");
+    assert.equal(await panel.locator('[data-action="dismiss"]').first().getAttribute("title"), "إزالة بطاقة التنزيل");
+
+    await panel.locator(".tms-settings-toggle").click();
+    await page.selectOption("#tms-download-language", "en");
+    await page.waitForFunction(() => document.getElementById("tms-downloader-panel").dir === "ltr");
+    assert.equal(await panel.getAttribute("lang"), "en");
+    assert.equal(await panel.locator(".tms-panel-title").textContent(), "Downloads");
+    assert.equal(await videoButton.getAttribute("title"), "Download media");
+    assert.equal(await panel.locator(".tms-task-state").first().textContent(), "Sent to browser");
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("tms-settings-v1"))), {
+      inlineButtons: true,
+      viewerButtons: true,
+      documentButtons: true,
+      language: "en",
+    });
+
+    await page.reload({ waitUntil: "domcontentloaded" });
+    const reloadedButton = page.locator("#video-attachment > .tms-dl-btn");
+    await reloadedButton.waitFor({ state: "visible" });
+    assert.equal(await reloadedButton.getAttribute("title"), "Download media");
+    assert.equal(await page.locator("#tms-downloader-panel").getAttribute("dir"), "ltr");
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("tms-settings-v1")).language), "en");
+    assert.equal(await page.locator("#video-bubble .tms-dl-btn").count(), 1);
+  });
+});
+
+test("WebK photos use blob URLs, album DOM lookup via apiManagerProxy storage, and never call stream/", { skip: SKIP }, async () => {
+  const html = htmlDocument({
+    head: `
+      window.__pickerCalled = false;
+      Object.defineProperty(window, "showSaveFilePicker", {
+        value: () => { window.__pickerCalled = true; throw new DOMException("cancel", "AbortError"); },
+        configurable: true,
+        writable: true
+      });
+    `,
+    body: `
+      <div class="bubble is-album" id="album-bubble" data-mid="201" data-peer-id="-100777">
+        <div class="attachment media-container" id="album-attachment" style="padding:0;background:transparent">
+          <div class="album-item" id="album-item-a" data-mid="201" data-peer-id="-100777">
+            <img class="media-photo" id="photo-a" alt="">
+          </div>
+          <div class="album-item" id="album-item-b" data-mid="202" data-peer-id="-100777">
+            <img class="media-photo" id="photo-b" alt="">
+          </div>
+        </div>
+      </div>
+      <script>
+        function photoMessage(mid, photoId) {
+          return {
+            mid, peerId: -100777,
+            media: {
+              _: "messageMediaPhoto",
+              photo: {
+                _: "photo", id: photoId, dc_id: 2,
+                sizes: [{ _: "photoSize", type: "x", w: 800, h: 800, size: 1000 }]
+              }
+            }
+          };
+        }
+        const msgA = photoMessage(201, 9001);
+        const msgB = photoMessage(202, 9002);
+        window.__storageCalls = [];
+        window.apiManagerProxy = {
+          getMessageFromStorage(key, mid) {
+            window.__storageCalls.push([key, mid]);
+            if (key === "-100777_history" && mid === 201) return msgA;
+            if (key === "-100777_logs" && mid === 202) return msgB;
+            return undefined;
+          }
+        };
+        document.getElementById("photo-a").src = __tmsBlobUrl("${PHOTO_A_BYTES.toString("base64")}", "image/jpeg");
+        document.getElementById("photo-b").src = __tmsBlobUrl("${PHOTO_B_BYTES.toString("base64")}", "image/jpeg");
+        window.__clicks = { bubble: 0, item: 0, pointer: 0 };
+        document.getElementById("album-bubble").addEventListener("click", () => window.__clicks.bubble++);
+        document.getElementById("album-item-b").addEventListener("click", () => window.__clicks.item++);
+        document.getElementById("album-item-b").addEventListener("pointerdown", () => window.__clicks.pointer++);
+      </script>
+    `,
+  });
+
+  await withFixture({ path: "/k/photo", html }, async ({ page, streamRequests }) => {
+    await page.waitForFunction(() =>
+      document.querySelectorAll("#album-bubble .album-item > .tms-dl-btn").length === 2
+    );
+    const buttonA = page.locator("#album-item-a > .tms-dl-btn");
+    const buttonB = page.locator("#album-item-b > .tms-dl-btn");
+    await buttonA.waitFor({ state: "visible" });
+    await buttonB.waitFor({ state: "visible" });
+
+    const result = await clickAndDownload(page, buttonB);
+    assert.equal(result.fileName, "photo-9002.jpg");
+    assert.deepEqual(result.data, PHOTO_B_BYTES);
+    assert.equal(streamRequests.length, 0);
+    assert.equal(await page.evaluate(() => window.__pickerCalled), false);
+    assert.deepEqual(await page.evaluate(() => window.__clicks), { bubble: 0, item: 0, pointer: 0 });
+
+    const storageCalls = await page.evaluate(() => window.__storageCalls);
+    assert.ok(storageCalls.some(([key, mid]) => key === "-100777_history" && mid === 202));
+    assert.ok(storageCalls.some(([key, mid]) => key === "-100777_logs" && mid === 202));
+
+    const panel = page.locator("#tms-downloader-panel");
+    await panel.waitFor({ state: "visible" });
+    assert.equal(await panel.locator(".tms-filename").first().textContent(), "photo-9002.jpg");
+    assert.equal(await panel.locator('.tms-task[data-state="handedOff"]').count(), 1);
+  });
+});
+
+test("WebK documents and voice notes resolve through DOM lookup and expandos", { skip: SKIP }, async () => {
+  const html = htmlDocument({
+    head: NO_PICKER,
+    body: `
+      <div class="bubble" id="doc-bubble" data-mid="301" data-peer-id="-100888">
+        <div class="document-container" data-mid="301">
+          <div class="document" id="doc-row">
+            <span class="doc-icon"></span>
+            <strong>Report</strong>
+            <span>PDF, 27 bytes</span>
+          </div>
+        </div>
+      </div>
+      <div class="bubble" id="audio-bubble" data-mid="302" data-peer-id="-100888">
+        <audio-element id="voice-el" data-mid="302" data-peer-id="-100888">
+          <audio></audio>
+        </audio-element>
+      </div>
+      <script>
+        const msgDoc = {
+          mid: 301, peerId: -100888,
+          media: {
+            _: "messageMediaDocument",
+            document: {
+              _: "document", id: 701, access_hash: "hash-701", dc_id: 1,
+              size: ${DOC_BYTES.length}, mime_type: "application/pdf",
+              file_name: "Report", file_reference: [7], type: "pdf"
+            }
+          }
+        };
+        const msgVoice = {
+          mid: 302, peerId: -100888,
+          media: {
+            _: "messageMediaDocument",
+            document: {
+              _: "document", id: 702, access_hash: "hash-702", dc_id: 1,
+              size: ${VOICE_BYTES.length}, mime_type: "audio/ogg",
+              file_name: "Voice Message", file_reference: [8], type: "voice"
+            }
+          }
+        };
+        window.__docApiCalls = [];
+        window.apiManagerProxy = {
+          getMessageByPeer(peerId, mid) {
+            window.__docApiCalls.push([peerId, mid]);
+            if (peerId === -100888 && mid === 301) return msgDoc;
+            return undefined;
+          }
+        };
+        document.getElementById("voice-el").message = msgVoice;
+        window.__clicks = { doc: 0, audio: 0, pointer: 0 };
+        document.getElementById("doc-bubble").addEventListener("click", () => window.__clicks.doc++);
+        document.getElementById("audio-bubble").addEventListener("click", () => window.__clicks.audio++);
+        document.getElementById("audio-bubble").addEventListener("pointerdown", () => window.__clicks.pointer++);
+      </script>
+    `,
+  });
+
+  await withFixture({
+    path: "/k/docs",
+    html,
+    streamPayloads: { 701: DOC_BYTES, 702: VOICE_BYTES },
+  }, async ({ page, streamRequests }) => {
+    const docButton = page.locator("#doc-row > .tms-doc-btn");
+    const audioButton = page.locator("#voice-el > .tms-audio-btn");
+    await docButton.waitFor({ state: "visible" });
+    await audioButton.waitFor({ state: "visible" });
+
+    const docResult = await clickAndDownload(page, docButton);
+    assert.equal(docResult.fileName, "Report.pdf");
+    assert.deepEqual(docResult.data, DOC_BYTES);
+
+    const audioResult = await clickAndDownload(page, audioButton);
+    assert.equal(audioResult.fileName, "Voice Message.ogg");
+    assert.deepEqual(audioResult.data, VOICE_BYTES);
+
+    await page.waitForFunction(() =>
+      document.querySelectorAll('#tms-downloader-panel .tms-task[data-state="handedOff"]').length === 2
+    );
+    const docRequests = streamRequests.filter((entry) => String(entry.options.location.id) === "701");
+    const voiceRequests = streamRequests.filter((entry) => String(entry.options.location.id) === "702");
+    assert.equal(docRequests.length, Math.ceil(DOC_BYTES.length / CHUNK_CAP));
+    assert.equal(voiceRequests.length, Math.ceil(VOICE_BYTES.length / CHUNK_CAP));
+    assert.equal(docRequests[0].options.mimeType, "application/pdf");
+    assert.equal(voiceRequests[0].options.mimeType, "audio/ogg");
+    assert.equal(docRequests[0].options.fileName, "Report");
+    assert.equal(voiceRequests[0].options.fileName, "Voice Message");
+    assert.deepEqual(await page.evaluate(() => window.__clicks), { doc: 0, audio: 0, pointer: 0 });
+    const apiCalls = await page.evaluate(() => window.__docApiCalls);
+    assert.ok(apiCalls.some(([peerId, mid]) => peerId === -100888 && mid === 301));
+
+    const fileNames = await page.locator("#tms-downloader-panel .tms-filename").allTextContents();
+    assert.ok(fileNames.includes("Report.pdf"));
+    assert.ok(fileNames.includes("Voice Message.ogg"));
+  });
+});
+
+test("WebK viewer uses target.message for video and preserved captured context for photos", { skip: SKIP }, async () => {
+  const photoHtml = htmlDocument({
+    head: NO_PICKER,
+    body: `
+      <div class="bubble" id="orig-bubble" data-mid="401" data-peer-id="-100999">
+        <div class="attachment media-container" style="width:220px;height:130px">
+          <img class="media-photo" id="orig-photo" alt="">
+        </div>
+      </div>
+      <script>
+        const msgPhoto = {
+          mid: 401, peerId: -100999,
+          media: {
+            _: "messageMediaPhoto",
+            photo: {
+              _: "photo", id: 9401, dc_id: 2,
+              sizes: [{ _: "photoSize", type: "x", w: 800, h: 800, size: 1000 }]
+            }
+          }
+        };
+        window.__viewerApiCalls = [];
+        window.apiManagerProxy = {
+          getMessageByPeer(peerId, mid) {
+            window.__viewerApiCalls.push([peerId, mid]);
+            if (peerId === -100999 && mid === 401) return msgPhoto;
+            return undefined;
+          }
+        };
+        document.getElementById("orig-photo").src = __tmsBlobUrl("${ORIG_PHOTO_BYTES.toString("base64")}", "image/jpeg");
+        window.__insertPhotoViewer = function() {
+          const blobUrl = __tmsBlobUrl("${VIEWER_PHOTO_BYTES.toString("base64")}", "image/jpeg");
+          const host = document.createElement("div");
+          host.className = "media-viewer-whole";
+          host.id = "viewer";
+          host.innerHTML = \`
+            <div class="media-viewer-topbar">
+              <div class="media-viewer-title">Viewer</div>
+              <div class="media-viewer-buttons"><button type="button" id="native-download">Native</button></div>
+            </div>
+            <div class="media-viewer-movers">
+              <div class="media-viewer-aspecter"><img class="thumbnail" id="viewer-img" alt=""></div>
+            </div>\`;
+          document.body.appendChild(host);
+          document.getElementById("viewer-img").src = blobUrl;
+          window.appMediaViewer = { target: {} };
+          return blobUrl;
+        };
+      </script>
+    `,
+  });
+
+  await withFixture({ path: "/k/viewer-photo", html: photoHtml }, async ({ page, streamRequests }) => {
+    const inlineButton = page.locator("#orig-bubble .tms-dl-btn");
+    await inlineButton.waitFor({ state: "visible" });
+    await page.locator("#orig-photo").click({ position: { x: 20, y: 20 } });
+
+    const viewerPhotoUrl = await page.evaluate(() => window.__insertPhotoViewer());
+    assert.match(viewerPhotoUrl, /^blob:/);
+    const viewerButton = page.locator("#viewer .media-viewer-buttons > .tms-viewer-btn");
+    await viewerButton.waitFor({ state: "visible" });
+
+    // Clicking a viewer toolbar control must not erase the context captured when the viewer opened.
+    await page.locator("#native-download").click();
+    const result = await clickAndDownload(page, viewerButton);
+    assert.equal(result.fileName, "photo-9401.jpg");
+    assert.deepEqual(result.data, VIEWER_PHOTO_BYTES);
+    assert.equal(streamRequests.length, 0);
+
+    const apiCalls = await page.evaluate(() => window.__viewerApiCalls);
+    assert.ok(apiCalls.some(([peerId, mid]) => peerId === -100999 && mid === 401));
+    const panel = page.locator("#tms-downloader-panel");
+    await panel.locator('.tms-task[data-state="handedOff"]').waitFor({ state: "visible" });
+    assert.equal(await panel.locator(".tms-filename").first().textContent(), "photo-9401.jpg");
+  });
+
+  const videoHtml = htmlDocument({
+    head: NO_PICKER,
+    body: `
+      <div class="media-viewer-whole" id="viewer">
+        <div class="media-viewer-topbar">
+          <div class="media-viewer-title">Viewer</div>
+          <div class="media-viewer-buttons"><button type="button" id="native">Native</button></div>
+        </div>
+        <div class="media-viewer-movers">
+          <div class="media-viewer-aspecter"><video id="viewer-video" muted playsinline></video></div>
+        </div>
+      </div>
+      <script>
+        const msgViewerVideo = {
+          mid: 601, peerId: -100999,
+          media: {
+            _: "messageMediaDocument",
+            document: {
+              _: "document", id: 650, access_hash: "hash-650", dc_id: 2,
+              size: ${VIEWER_VIDEO_BYTES.length}, mime_type: "video/mp4",
+              file_name: "Viewer Video", file_reference: [9], type: "video"
+            }
+          }
+        };
+        window.appMediaViewer = { target: { message: msgViewerVideo } };
+        // Simulate a MediaSource/video src that cannot be fetched directly.
+        document.getElementById("viewer-video").src = "blob:https://web.telegram.org/mse-video-placeholder";
+      </script>
+    `,
+  });
+
+  await withFixture({ path: "/k/viewer-video", html: videoHtml, streamPayloads: { 650: VIEWER_VIDEO_BYTES } }, async ({ page, streamRequests }) => {
+    const viewerButton = page.locator("#viewer .media-viewer-buttons > .tms-viewer-btn");
+    await viewerButton.waitFor({ state: "visible" });
+    const result = await clickAndDownload(page, viewerButton);
+    assert.equal(result.fileName, "Viewer Video.mp4");
+    assert.deepEqual(result.data, VIEWER_VIDEO_BYTES);
+    assert.equal(streamRequests.length, Math.ceil(VIEWER_VIDEO_BYTES.length / CHUNK_CAP));
+    assert.equal(streamRequests[0].options.location.id, 650);
+    assert.equal(streamRequests[0].options.fileName, "Viewer Video");
+    await page.locator('#tms-downloader-panel .tms-task[data-state="handedOff"]').waitFor({ state: "visible" });
+  });
+});
+
+test("WebA inline video/photo and viewer buttons download blob media", { skip: SKIP }, async () => {
+  const html = htmlDocument({
+    head: NO_PICKER,
+    body: `
+      <div class="message">
+        <div data-testid="message-video" id="weba-video-wrap">
+          <video class="full-media" id="weba-video" muted playsinline></video>
+        </div>
+      </div>
+      <div class="message">
+        <div data-testid="message-photo" id="weba-photo-wrap">
+          <img class="full-media" id="weba-photo" alt="">
+        </div>
+      </div>
+      <script>
+        const videoUrl = __tmsBlobUrl("${WEBA_VIDEO_BYTES.toString("base64")}", "video/mp4");
+        const photoUrl = __tmsBlobUrl("${WEBA_PHOTO_BYTES.toString("base64")}", "image/jpeg");
+        document.getElementById("weba-video").src = videoUrl;
+        document.getElementById("weba-photo").src = photoUrl;
+        window.__webaUrls = { video: videoUrl, photo: photoUrl };
+        window.__clicks = { video: 0, photo: 0, pointer: 0 };
+        document.getElementById("weba-video-wrap").addEventListener("click", () => window.__clicks.video++);
+        document.getElementById("weba-video-wrap").addEventListener("pointerdown", () => window.__clicks.pointer++);
+        document.getElementById("weba-photo-wrap").addEventListener("click", () => window.__clicks.photo++);
+        window.__insertWebAViewer = function() {
+          const viewerUrl = __tmsBlobUrl("${WEBA_VIEWER_VIDEO_BYTES.toString("base64")}", "video/mp4");
+          const host = document.createElement("div");
+          host.id = "MediaViewer";
+          host.innerHTML = \`
+            <div class="MediaViewerActions"><button type="button" id="weba-native">Native</button></div>
+            <div class="MediaViewerSlide--active">
+              <div class="VideoPlayer"><video id="weba-viewer-video" muted playsinline></video></div>
+              <div class="VideoPlayerControls">
+                <div class="buttons"><span class="spacer"></span><button type="button" id="weba-other">Other</button></div>
+              </div>
+            </div>\`;
+          document.body.appendChild(host);
+          document.getElementById("weba-viewer-video").src = viewerUrl;
+          return viewerUrl;
+        };
+      </script>
+    `,
+  });
+
+  await withFixture({ path: "/a/", html }, async ({ page, streamRequests }) => {
+    const videoButton = page.locator("#weba-video-wrap > .tms-dl-btn");
+    const photoButton = page.locator("#weba-photo-wrap > .tms-dl-btn");
+    await videoButton.waitFor({ state: "visible" });
+    await photoButton.waitFor({ state: "visible" });
+
+    const urls = await page.evaluate(() => window.__webaUrls);
+    const expectedVideoName = await page.evaluate((url) => TMS_CORE.hashString(url) + ".mp4", urls.video);
+    const expectedPhotoName = await page.evaluate((url) => TMS_CORE.hashString(url) + ".jpg", urls.photo);
+
+    const videoResult = await clickAndDownload(page, videoButton);
+    assert.equal(videoResult.fileName, expectedVideoName);
+    assert.deepEqual(videoResult.data, WEBA_VIDEO_BYTES);
+
+    const photoResult = await clickAndDownload(page, photoButton);
+    assert.equal(photoResult.fileName, expectedPhotoName);
+    assert.deepEqual(photoResult.data, WEBA_PHOTO_BYTES);
+    assert.deepEqual(await page.evaluate(() => window.__clicks), { video: 0, photo: 0, pointer: 0 });
+    assert.equal(streamRequests.length, 0);
+
+    const viewerUrl = await page.evaluate(() => window.__insertWebAViewer());
+    const viewerActionButton = page.locator("#MediaViewer .MediaViewerActions > .tms-viewer-btn");
+    await viewerActionButton.waitFor({ state: "visible" });
+    await page.waitForFunction(() =>
+      document.querySelectorAll("#MediaViewer .VideoPlayerControls .tms-viewer-btn").length === 1
+    );
+    const expectedViewerName = await page.evaluate((url) => TMS_CORE.hashString(url) + ".mp4", viewerUrl);
+    const viewerResult = await clickAndDownload(page, viewerActionButton);
+    assert.equal(viewerResult.fileName, expectedViewerName);
+    assert.deepEqual(viewerResult.data, WEBA_VIEWER_VIDEO_BYTES);
+
+    await page.waitForFunction(() =>
+      document.querySelectorAll('#tms-downloader-panel .tms-task[data-state="handedOff"]').length === 3
+    );
+    const fileNames = await page.locator("#tms-downloader-panel .tms-filename").allTextContents();
+    assert.ok(fileNames.includes(expectedVideoName));
+    assert.ok(fileNames.includes(expectedPhotoName));
+    assert.ok(fileNames.includes(expectedViewerName));
+    assert.equal(streamRequests.length, 0);
+  });
+});

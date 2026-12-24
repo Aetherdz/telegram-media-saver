@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-en="Examples — Telegram Media Saver">الأمثلة — Telegram Media Saver</title>
+  <meta name="description" content="أمثلة حية ولقطات مشروحة لزر تنزيل وسائط تيليجرام: الفيديو والصور والألبومات والمستندات والصوت، مع اسم كل ملف ناتج وطريقة تنزيله." data-en-content="Live examples and explained screenshots of the Telegram media download button: video, photos, albums, documents and audio, with every resulting filename and how it downloads.">
+  <meta name="theme-color" content="#10112a">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://aetherdz.github.io/telegram-media-saver/examples.html">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icon32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/icon16.png">
+  <link rel="apple-touch-icon" href="assets/icon128.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Telegram Media Saver">
+  <meta property="og:title" content="Examples — Telegram Media Saver">
+  <meta property="og:description" content="Try the download button demo, browse explained screenshots, and see for every Telegram media type where the button appears and what filename you get.">
+  <meta property="og:url" content="https://aetherdz.github.io/telegram-media-saver/examples.html">
+  <meta property="og:image" content="https://aetherdz.github.io/telegram-media-saver/assets/preview-chat-en.webp">
+  <meta property="og:image:alt" content="Telegram Media Saver extension preview">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Examples — Telegram Media Saver">
+  <meta name="twitter:description" content="Try the download button demo, browse explained screenshots, and see for every Telegram media type where the button appears and what filename you get.">
+  <meta name="twitter:image" content="https://aetherdz.github.io/telegram-media-saver/assets/preview-chat-en.webp">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+(function () {
+  var d = document.documentElement;
+  d.classList.add("js");
+  var lang = "ar";
+  try {
+    var saved = localStorage.getItem("tms-site-lang");
+    var nav = (navigator.languages && navigator.languages[0]) || navigator.language || "ar";
+    lang = (saved === "ar" || saved === "en") ? saved : (/^ar\b/i.test(nav) ? "ar" : "en");
+  } catch (e) {}
+  d.lang = lang;
+  d.dir = lang === "ar" ? "rtl" : "ltr";
+  d.setAttribute("data-lang", lang);
+  var f = document.createElement("link");
+  f.rel = "preload";
+  f.as = "font";
+  f.type = "font/woff2";
+  f.crossOrigin = "anonymous";
+  f.href = lang === "ar" ? "assets/fonts/ibm-plex-sans-arabic-700-arabic.woff2" : "assets/fonts/space-grotesk-latin.woff2";
+  document.head.appendChild(f);
+})();
+</script>
+  <script src="app.js" defer></script>
+</head>
+<body class="page-examples">
+<a class="skip-link" href="#main" data-en="Skip to content">تجاوز إلى المحتوى</a>
+<svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 16.5v2A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-2"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.17c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.2c0 4.2 2.8 7.4 7 9.3 4.2-1.9 7-5.1 7-9.3V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.2 10"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="12.5" height="12" rx="2.5"/><path d="m15.5 10.5 5-3v9l-5-3"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.4"/><path d="m4 17 4.8-4.8 3.7 3.7 2.7-2.7L20 17"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.5V5.5l10-2v12"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8l-5-5Z"/><path d="M14 3v5h5"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5 4.5 14H11l-1 7.5L18.5 10H12l1-7.5Z"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15.5 4v16"/><path d="M7 9h4.5M7 13h3"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17"/><path d="M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3Z"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h15"/><path d="m13.5 6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 10.5 13.5"/><path d="M18.5 14v4a2.5 2.5 0 0 1-2.5 2.5H6.5A2.5 2.5 0 0 1 4 18V8.5A2.5 2.5 0 0 1 6.5 6h4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5L8 5.5Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+    <symbol id="i-retry" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L20 9.5"/><path d="M20 4.5v5h-5"/><path d="M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4 14.5"/><path d="M4 19.5v-5h5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3"/><path d="M12.5 15H17"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3l2 2.5h7A2.5 2.5 0 0 1 20.5 10v7A2.5 2.5 0 0 1 18 19.5H6A2.5 2.5 0 0 1 3.5 17V7.5Z"/></symbol>
+  </defs>
+</svg>
+<div class="bg-aurora" aria-hidden="true">
+  <span class="blob blob-1"></span>
+  <span class="blob blob-2"></span>
+  <span class="blob blob-3"></span>
+  <span class="blob blob-4"></span>
+  <span class="blob blob-5"></span>
+  <span class="bg-grid"></span>
+  <span class="bg-noise"></span>
+</div>
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="Telegram Media Saver">
+      <span class="brand-mark-wrap"><img class="brand-mark" src="assets/icon128.png" width="42" height="42" alt=""></span>
+      <span class="brand-text">
+        <strong>Telegram Media Saver</strong>
+        <small data-en="Telegram Web downloader">تنزيل وسائط تيليجرام</small>
+      </span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label="القائمة الرئيسية" data-en-aria-label="Main navigation">
+        <a href="index.html" data-en="Home">الرئيسية</a>
+        <a href="examples.html" class="is-active" aria-current="page" data-en="Examples">الأمثلة</a>
+        <a href="features.html" data-en="Features">المزايا</a>
+        <a href="install.html" data-en="Install">التثبيت</a>
+        <a href="faq.html" data-en="FAQ">الأسئلة</a>
+        <a class="nav-cta" href="https://github.com/Aetherdz/telegram-media-saver/releases/latest/download/telegram-media-saver-v1.0.0.zip">
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
+          <span data-en="Download extension (ZIP)">تحميل الإضافة (ZIP)</span>
+        </a>
+    </nav>
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="اللغة" data-en-aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="ar" aria-pressed="true" aria-label="العربية">ع</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" aria-label="English">EN</button>
+      </div>
+      <a class="btn btn-ghost header-github" href="https://github.com/Aetherdz/telegram-media-saver" target="_blank" rel="noopener">
+        <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-github"/></svg>
+        <span>GitHub</span>
+      </a>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="فتح القائمة" data-en-aria-label="Open menu">
+        <svg class="ico ico-menu" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg>
+        <svg class="ico ico-close" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="page-hero ph-cyan">
+  <div class="container page-hero-grid">
+    <div class="page-hero-copy">
+      <nav class="crumbs" aria-label="مسار التنقل" data-en-aria-label="Breadcrumb">
+        <a href="index.html" data-en="Home">الرئيسية</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" data-en="Examples">الأمثلة</span>
+      </nav>
+      <span class="kicker kicker-cyan" data-en="Clear examples">أمثلة واضحة</span>
+      <h1>
+        <span data-en="Every button, every file,">كل زر، كل ملف،</span>
+        <span class="grad-text" data-en="exactly where it lands.">ومكانه بالضبط.</span>
+      </h1>
+      <p class="lede" data-en="This page is all about examples: try the download button yourself, look at the screenshots, then see for each media type where the button appears and what file you get.">هذه الصفحة مخصّصة للأمثلة: جرّب زر التنزيل بنفسك، شاهد اللقطات، ثم اعرف لكل نوع وسائط أين يظهر الزر وما الملف الذي ستحصل عليه.</p>
+      <div class="page-hero-actions">
+        <a class="btn btn-primary btn-lg" href="https://github.com/Aetherdz/telegram-media-saver/releases/latest/download/telegram-media-saver-v1.0.0.zip">
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
+          <span data-en="Download the ready extension">تحميل الإضافة الجاهزة</span>
+        </a>
+        <a class="btn btn-glass btn-lg" href="#example">
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>
+          <span data-en="Jump to the live demo">انتقل إلى التجربة الحية</span>
+        </a>
+      </div>
+    </div>
+    <div class="page-hero-art art-examples" aria-hidden="true">
+      <span class="art-glow"></span>
+      <div class="art-frame art-frame-b"><img src="assets/preview-viewer.webp" width="1440" height="900" alt="" loading="lazy" decoding="async"></div>
+      <div class="art-frame art-frame-a"><img src="assets/preview-chat-en.webp" width="1440" height="900" alt="" loading="lazy" decoding="async"></div>
+      <span class="art-chip chip-a"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg><span data-en="Directly on the media">فوق الوسائط مباشرة</span></span>
+      <span class="art-chip chip-b"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-en="Real filename">اسم ملف حقيقي</span></span>
+    </div>
+  </div>
+</section>
+
+<section class="section examples" id="example">
+  <div class="container">
+    <div class="section-head" data-reveal>
+  <span class="kicker kicker-cyan" data-en="Example 01 and 02">مثال 01 و 02</span>
+  <h2><span data-en="The download button,">زر التنزيل،</span> <span class="grad-text" data-en="and what it produces.">وما ينتج عنه.</span></h2>
+  <p data-en="Switch between Without extension and With extension to see the difference, then press the blue button and watch the progress bar and the saved message.">بدّل بين «بدون الإضافة» و«مع الإضافة» لترى الفرق، ثم اضغط الزر الأزرق وشاهد شريط التقدّم ثم رسالة الحفظ.</p>
+</div>
+    <div class="examples-grid">
+      <article class="example-card demo-card" data-reveal>
+  <header class="example-head">
+    <div class="example-head-text">
+      <span class="example-label label-blue" data-en="Example 01 · Download button">مثال 01 · زر التنزيل</span>
+      <h3 data-en="Switch it on, then press the button">فعّل الإضافة ثم اضغط الزر</h3>
+    </div>
+    <div class="demo-switch" role="group" aria-label="حالة المثال" data-en-aria-label="Demo state">
+      <button type="button" class="demo-mode-btn" data-demo-mode="off" aria-pressed="false" data-en="Without extension">بدون الإضافة</button>
+      <button type="button" class="demo-mode-btn is-active" data-demo-mode="on" aria-pressed="true" data-en="With extension">مع الإضافة</button>
+    </div>
+  </header>
+
+  <div class="demo-stage is-live" id="demo-stage">
+    <div class="demo-chat">
+      <div class="demo-msg-head">
+        <span class="demo-avatar" aria-hidden="true">ML</span>
+        <div class="demo-msg-name">
+          <strong data-en="Motion Lab">مختبر الحركة</strong>
+          <small data-en="Channel · saving restricted">قناة · الحفظ فيها مقيّد</small>
+        </div>
+        <span class="demo-time">10:42</span>
+      </div>
+
+      <p class="demo-text" dir="auto" data-en="New product teaser is here. Full 4K drop lands Friday — grab it while it is up.">البرومو الجديد نزل الآن. النسخة الكاملة 4K يوم الجمعة — احفظه قبل ما ينزل.</p>
+
+      <div class="demo-media" id="demo-media">
+        <div class="demo-media-art" aria-hidden="true"></div>
+        <span class="demo-play" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-play"/></svg></span>
+        <div class="demo-art-caption" dir="auto">
+          <strong data-en="Product Teaser 2026">برومو المنتج 2026</strong>
+          <small>MP4 · 2.5 MB</small>
+        </div>
+        <span class="demo-dur" aria-hidden="true">0:42</span>
+
+        <button type="button" class="demo-dl" id="demo-dl" aria-label="تنزيل الوسائط" data-en-aria-label="Download media" title="تنزيل الوسائط" data-en-title="Download media">
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
+        </button>
+
+        <div class="demo-progress" id="demo-progress" role="progressbar" aria-label="تقدّم التنزيل" data-en-aria-label="Download progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+          <div class="demo-progress-fill" id="demo-progress-fill"></div>
+          <span class="demo-progress-label" id="demo-progress-label">0%</span>
+        </div>
+      </div>
+
+      <div class="demo-saved" id="demo-saved" role="status" hidden>
+        <span class="demo-saved-ico" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg></span>
+        <div>
+          <strong dir="auto" data-en="Saved: Product Teaser 2026.mp4">تم الحفظ: Product Teaser 2026.mp4</strong>
+          <small data-en="2.5 MB · in-browser download complete">2.5 MB · اكتمل التنزيل داخل المتصفح</small>
+        </div>
+      </div>
+    </div>
+
+    <p class="demo-hint">
+      <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-spark"/></svg>
+      <span id="demo-hint-text" data-en="Press the blue download button to run the demo.">اضغط زر التنزيل الأزرق لتشغيل المحاكاة.</span>
+      <em data-en="Interactive demo · simulated">محاكاة توضيحية</em>
+    </p>
+  </div>
+
+  <ul class="example-points">
+    <li>
+      <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>
+      <span data-en="The button sits right on top of the media — no menus, no extra steps.">الزر يظهر فوق الوسائط مباشرة — بدون قوائم ولا خطوات إضافية.</span>
+    </li>
+    <li>
+      <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>
+      <span data-en="The download panel shows progress, speed and ETA, with cancel and retry.">لوحة التنزيلات تعرض التقدّم والسرعة والوقت المتبقي، مع إلغاء وإعادة محاولة.</span>
+    </li>
+    <li>
+      <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>
+      <span data-en="The button stays hidden for media whose source cannot be resolved.">يختفي الزر تلقائيًا للوسائط التي لا يمكن استخراج مصدرها.</span>
+    </li>
+  </ul>
+</article>
+
+<article class="example-card outputs-card" data-reveal style="--delay:120ms">
+  <header class="example-head">
+    <div class="example-head-text">
+      <span class="example-label label-cyan" data-en="Example 02 · Downloads folder">مثال 02 · مجلد التنزيلات</span>
+      <h3 data-en="What the saved files look like">شكل الملفات بعد الحفظ</h3>
+    </div>
+    <span class="outputs-badge" data-en="Real output names">أسماء حقيقية</span>
+  </header>
+
+  <ul class="file-list">
+    <li class="file-row file-mp4">
+      <span class="file-ico" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-video"/></svg></span>
+      <div class="file-info">
+        <code>Product Teaser 2026.mp4</code>
+        <small data-en="Video · original name kept · 2.5 MB">فيديو · الاسم الأصلي محفوظ · 2.5 MB</small>
+      </div>
+      <span class="file-tag">MP4</span>
+    </li>
+    <li class="file-row file-jpg">
+      <span class="file-ico" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-image"/></svg></span>
+      <div class="file-info">
+        <code>photo-9402.jpg</code>
+        <small data-en="Photo · fetched from its blob URL">صورة · تُجلب من رابط blob الخاص بها</small>
+      </div>
+      <span class="file-tag">JPG</span>
+    </li>
+    <li class="file-row file-pdf">
+      <span class="file-ico" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-file"/></svg></span>
+      <div class="file-info">
+        <code>Brand-Guidelines-2026.pdf</code>
+        <small data-en="Document · correct PDF extension">مستند · امتداد PDF صحيح</small>
+      </div>
+      <span class="file-tag">PDF</span>
+    </li>
+    <li class="file-row file-ogg">
+      <span class="file-ico" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-music"/></svg></span>
+      <div class="file-info">
+        <code>Voice Note.ogg</code>
+        <small data-en="Voice note · OGG inferred from audio/ogg">رسالة صوتية · OGG مستنتج من audio/ogg</small>
+      </div>
+      <span class="file-tag">OGG</span>
+    </li>
+    <li class="file-row file-album">
+      <span class="file-ico" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-layers"/></svg></span>
+      <div class="file-info">
+        <code>photo-9402.jpg · photo-9403.jpg · photo-9404.jpg</code>
+        <small data-en="Album · every photo gets its own button and filename">ألبوم · كل صورة لها زرها واسمها المستقل</small>
+      </div>
+      <span class="file-tag">×3</span>
+    </li>
+  </ul>
+
+  <p class="outputs-note">
+    <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg>
+    <span data-en="These are the same examples you see in the screenshots: the video and document in the panel, and the three photos from the album.">هذه هي نفس الأمثلة الموجودة في اللقطات: الفيديو والمستند في اللوحة، والصور الثلاث من الألبوم.</span>
+  </p>
+</article>
+    </div>
+  </div>
+</section>
+
+<section class="section gallery" id="gallery">
+  <div class="container">
+    <div class="section-head" data-reveal>
+  <span class="kicker kicker-lav" data-en="From inside the extension">لقطات من الإضافة</span>
+  <h2><span data-en="Screenshots of the extension">لقطات من الإضافة</span> <span class="grad-text" data-en="in action.">أثناء العمل.</span></h2>
+  <p data-en="Real captures of the extension running on a Telegram-Web-style demo chat with sample data. Click any shot to enlarge it.">لقطات حقيقية للإضافة أثناء عملها على واجهة محادثة محاكية لتيليجرام ويب ببيانات تجريبية. اضغط على أي لقطة لتكبيرها.</p>
+</div>
+
+    <div class="shots-grid">
+      <figure class="shot-card shot-primary" data-reveal>
+        <button type="button" class="shot-btn"
+                data-shot="assets/preview-chat-en.webp"
+                data-shot-caption="Web K — buttons on the video, album, document and voice note, plus the download panel."
+                data-en-data-shot-caption="Web K — buttons on the video, album, document and voice note, plus the download panel."
+                data-shot-alt="Screenshot of the extension on an English Web K chat: download buttons on the video, album, document and voice note, with the download panel open."
+                data-en-data-shot-alt="Screenshot of the extension on an English Web K chat: download buttons on the video, album, document and voice note, with the download panel open."
+                aria-label="تكبير لقطة Web K بالإنجليزية" data-en-aria-label="Enlarge the English Web K screenshot">
+          <img src="assets/preview-chat-en.webp" width="1440" height="900" loading="lazy" decoding="async"
+               alt="لقطة للإضافة على محادثة Web K بالإنجليزية: أزرار تنزيل على الفيديو والألبوم والمستند والرسالة الصوتية، مع لوحة التنزيلات مفتوحة."
+               data-en-alt="Screenshot of the extension on an English Web K chat: download buttons on the video, album, document and voice note, with the download panel open.">
+          <span class="shot-zoom" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-external"/></svg></span>
+        </button>
+        <figcaption>
+          <span class="shot-tag tag-blue">Web K</span>
+          <span data-en="Buttons on the video, album, document and voice note, plus the download panel.">أزرار على الفيديو والألبوم والمستند والرسالة الصوتية، مع لوحة التنزيلات.</span>
+        </figcaption>
+        <ul class="shot-notes" aria-label="ماذا تلاحظ في اللقطة" data-en-aria-label="What to notice in this screenshot">
+          <li><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-en="A download button on the video and on every photo in the album.">زر تنزيل على الفيديو وعلى كل صورة داخل الألبوم.</span></li>
+          <li><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-en="Separate buttons on the document row and on the voice note.">زرّان مستقلّان على صف المستند وعلى الرسالة الصوتية.</span></li>
+          <li><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-en="The downloads panel shows the finished video and PDF with their names and sizes.">لوحة التنزيلات تعرض الفيديو وملف PDF بعد اكتمالهما مع الاسم والحجم.</span></li>
+        </ul>
+      </figure>
+
+      <figure class="shot-card" data-reveal style="--delay:100ms">
+        <button type="button" class="shot-btn"
+                data-shot="assets/preview-chat-ar.webp"
+                data-shot-caption="Arabic UI — the panel and button labels switch to RTL automatically."
+                data-en-data-shot-caption="Arabic UI — the panel and button labels switch to RTL automatically."
+                data-shot-alt="Screenshot of the extension on an Arabic Web K chat with an RTL download panel."
+                data-en-data-shot-alt="Screenshot of the extension on an Arabic Web K chat with an RTL download panel."
+                aria-label="تكبير لقطة الواجهة العربية" data-en-aria-label="Enlarge the Arabic UI screenshot">
+          <img src="assets/preview-chat-ar.webp" width="1440" height="900" loading="lazy" decoding="async"
+               alt="لقطة للإضافة على محادثة Web K بالعربية مع لوحة تنزيلات RTL."
+               data-en-alt="Screenshot of the extension on an Arabic Web K chat with an RTL download panel.">
+          <span class="shot-zoom" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-external"/></svg></span>
+        </button>
+        <figcaption>
+          <span class="shot-tag tag-pink">RTL</span>
+          <span data-en="Arabic UI: the panel and labels switch to RTL automatically.">الواجهة العربية: اللوحة والأزرار تتحول إلى RTL تلقائيًا.</span>
+        </figcaption>
+        <ul class="shot-notes">
+          <li><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-en="The title becomes التنزيلات and the buttons sit on the right edge with dir=auto text.">العنوان يصبح «التنزيلات» والأزرار على الحافة اليمنى مع نصوص dir=auto.</span></li>
+          <li><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-en="Task names and status lines stay readable inside the RTL panel.">أسماء الملفات وحالات المهام تبقى مقروءة داخل اللوحة العربية.</span></li>
+        </ul>
+      </figure>
+
+      <figure class="shot-card" data-reveal>
+        <button type="button" class="shot-btn"
+                data-shot="assets/preview-viewer.webp"
+                data-shot-caption="Viewer — an extra download button right in the toolbar."
+                data-en-data-shot-caption="Viewer — an extra download button right in the toolbar."
+                data-shot-alt="Screenshot of the media viewer with an extra download button in the toolbar."
+                data-en-data-shot-alt="Screenshot of the media viewer with an extra download button in the toolbar."
+                aria-label="تكبير لقطة نافذة العارض" data-en-aria-label="Enlarge the viewer screenshot">
+          <img src="assets/preview-viewer.webp" width="1440" height="900" loading="lazy" decoding="async"
+               alt="لقطة لعارض الوسائط مع زر تنزيل إضافي في شريط الأدوات."
+               data-en-alt="Screenshot of the media viewer with an extra download button in the toolbar.">
+          <span class="shot-zoom" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-external"/></svg></span>
+        </button>
+        <figcaption>
+          <span class="shot-tag tag-lav">Viewer</span>
+          <span data-en="Viewer: an extra download button right in the toolbar.">العارض: زر تنزيل إضافي داخل شريط الأدوات.</span>
+        </figcaption>
+        <ul class="shot-notes">
+          <li><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-en="When you open any video, photo or file in the viewer, the extra button sits first in the toolbar.">عند فتح أي فيديو أو صورة أو ملف في العارض، يظهر الزر الإضافي أول شريط الأدوات.</span></li>
+          <li><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-en="The same engine downloads the open media under its original filename.">المحرك نفسه ينزّل الوسائط المفتوحة باسمها الأصلي.</span></li>
+        </ul>
+      </figure>
+    </div>
+
+    <p class="shots-disclaimer" data-reveal>
+      <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg>
+      <span data-en="The chat interface shown is an illustrative demo page, not a capture of Telegram itself.">واجهة المحادثة الظاهرة في اللقطات صفحة محاكاة توضيحية وليست لقطة من تيليجرام الأصلية.</span>
+    </p>
+  </div>
+</section>
+
+<section class="section types" id="types">
+  <div class="container">
+    <div class="section-head" data-reveal>
+  <span class="kicker kicker-pink" data-en="Every media type">لكل نوع وسائط</span>
+  <h2><span data-en="Where the button is,">أين الزر،</span> <span class="grad-text" data-en="and how it is saved.">وكيف يُحفظ؟</span></h2>
+  <p data-en="Six short cards covering everything the extension supports: where the button sits, how it downloads, and the filename you get.">ست بطاقات مختصرة تغطي كل ما تدعمه الإضافة: مكان الزر، طريقة التنزيل، واسم الملف الذي ستحصل عليه.</p>
+</div>
+    <div class="type-grid">
+      <article class="type-card type-blue" data-reveal>
+  <div class="type-head">
+    <span class="type-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-video"/></svg></span>
+    <span class="type-ext">MP4</span>
+  </div>
+  <h3 data-en="Videos and round videos">الفيديو والرسائل الدائرية</h3>
+  <dl class="type-rows">
+    <div>
+      <dt data-en="Where the button sits">مكان الزر</dt>
+      <dd data-en="Directly on top of the video or the round note.">فوق الفيديو أو الرسالة الدائرية مباشرة.</dd>
+    </div>
+    <div>
+      <dt data-en="How it downloads">طريقة التنزيل</dt>
+      <dd data-en="Ranged chunks from the stream/ route on Web K, and from the page blob on Web A.">أجزاء Range من مسار stream/ في Web K، ومن blob الصفحة في Web A.</dd>
+    </div>
+    <div>
+      <dt data-en="Saved as">اسم الملف</dt>
+      <dd><code dir="ltr">Product Teaser 2026.mp4</code></dd>
+    </div>
+  </dl>
+</article>
+      <article class="type-card type-pink" data-reveal style="--delay:60ms">
+  <div class="type-head">
+    <span class="type-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-image"/></svg></span>
+    <span class="type-ext">JPG</span>
+  </div>
+  <h3 data-en="Photos">الصور</h3>
+  <dl class="type-rows">
+    <div>
+      <dt data-en="Where the button sits">مكان الزر</dt>
+      <dd data-en="On each photo in the chat, and inside the viewer.">فوق كل صورة في المحادثة، وداخل العارض.</dd>
+    </div>
+    <div>
+      <dt data-en="How it downloads">طريقة التنزيل</dt>
+      <dd data-en="Web K: fetched straight from the blob URL. Web A: read from the page blob.">Web K: تُجلب مباشرة من رابط blob. Web A: تُقرأ من blob الصفحة.</dd>
+    </div>
+    <div>
+      <dt data-en="Saved as">اسم الملف</dt>
+      <dd><code dir="ltr">photo-9402.jpg</code></dd>
+    </div>
+  </dl>
+</article>
+      <article class="type-card type-lav" data-reveal style="--delay:120ms">
+  <div class="type-head">
+    <span class="type-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-layers"/></svg></span>
+    <span class="type-ext">×3</span>
+  </div>
+  <h3 data-en="Albums">الألبومات</h3>
+  <dl class="type-rows">
+    <div>
+      <dt data-en="Where the button sits">مكان الزر</dt>
+      <dd data-en="A separate button on every photo inside the album.">زر مستقل على كل صورة داخل الألبوم.</dd>
+    </div>
+    <div>
+      <dt data-en="How it downloads">طريقة التنزيل</dt>
+      <dd data-en="Each photo is downloaded and saved on its own.">كل صورة تُنزّل وتُحفظ بشكل منفصل.</dd>
+    </div>
+    <div>
+      <dt data-en="Saved as">اسم الملف</dt>
+      <dd><code dir="ltr">photo-9402.jpg · photo-9403.jpg · photo-9404.jpg</code></dd>
+    </div>
+  </dl>
+</article>
+      <article class="type-card type-cream" data-reveal>
+  <div class="type-head">
+    <span class="type-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-file"/></svg></span>
+    <span class="type-ext">PDF</span>
+  </div>
+  <h3 data-en="Documents">المستندات</h3>
+  <dl class="type-rows">
+    <div>
+      <dt data-en="Where the button sits">مكان الزر</dt>
+      <dd data-en="At the edge of the document row.">على طرف صف المستند.</dd>
+    </div>
+    <div>
+      <dt data-en="How it downloads">طريقة التنزيل</dt>
+      <dd data-en="Ranged stream/ download that keeps the original filename and extension.">تنزيل عبر stream/ مع Range يحافظ على الاسم والامتداد الأصليين.</dd>
+    </div>
+    <div>
+      <dt data-en="Saved as">اسم الملف</dt>
+      <dd><code dir="ltr">Brand-Guidelines-2026.pdf</code></dd>
+    </div>
+  </dl>
+</article>
+      <article class="type-card type-cyan" data-reveal style="--delay:60ms">
+  <div class="type-head">
+    <span class="type-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-music"/></svg></span>
+    <span class="type-ext">OGG</span>
+  </div>
+  <h3 data-en="Audio and voice notes">الصوت والرسائل الصوتية</h3>
+  <dl class="type-rows">
+    <div>
+      <dt data-en="Where the button sits">مكان الزر</dt>
+      <dd data-en="At the edge of the row or over the player.">على طرف الصف أو فوق المشغّل.</dd>
+    </div>
+    <div>
+      <dt data-en="How it downloads">طريقة التنزيل</dt>
+      <dd data-en="Ranged stream/ or blob, with the extension inferred from the MIME type.">عبر stream/ مع Range أو blob، والامتداد يُستنتج من نوع MIME.</dd>
+    </div>
+    <div>
+      <dt data-en="Saved as">اسم الملف</dt>
+      <dd><code dir="ltr">Voice Note.ogg</code></dd>
+    </div>
+  </dl>
+</article>
+      <article class="type-card type-indigo" data-reveal style="--delay:120ms">
+  <div class="type-head">
+    <span class="type-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-spark"/></svg></span>
+    <span class="type-ext">UI</span>
+  </div>
+  <h3 data-en="Viewer and stories">العارض والقصص</h3>
+  <dl class="type-rows">
+    <div>
+      <dt data-en="Where the button sits">مكان الزر</dt>
+      <dd data-en="An extra button in the media viewer toolbar and in Telegram stories.">زر إضافي في شريط أدوات العارض وفي قصص تيليجرام.</dd>
+    </div>
+    <div>
+      <dt data-en="How it downloads">طريقة التنزيل</dt>
+      <dd data-en="Uses the same source as the media already open in front of you.">يستخدم المصدر نفسه للوسائط المفتوحة أمامك.</dd>
+    </div>
+    <div>
+      <dt data-en="Saved as">اسم الملف</dt>
+      <dd><code dir="ltr">Product Teaser 2026.mp4</code></dd>
+    </div>
+  </dl>
+</article>
+    </div>
+    <p class="types-note" data-reveal>
+      <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg>
+      <span data-en="The original filename is kept whenever Telegram provides it; otherwise a name is derived from the media id or type, such as photo-&lt;id&gt;.jpg. The examples above illustrate the naming.">يُحفظ اسم الملف الأصلي كلما وفّرته تيليجرام؛ وإلا يُشتق الاسم من معرّف الوسائط أو نوعها، مثل photo-&lt;id&gt;.jpg. الأمثلة أعلاه توضيحية للأسماء.</span>
+    </p>
+  </div>
+</section>
+
+<section class="section tips" id="tips">
+  <div class="container">
+    <div class="section-head" data-reveal>
+  <span class="kicker kicker-cream" data-en="Quick tips">نصائح سريعة</span>
+  <h2><span data-en="Button not showing up?">الزر ما ظهر؟</span> <span class="grad-text" data-en="These are the usual reasons.">هذه أشهر الأسباب.</span></h2>
+  <p data-en="Four common reasons the button stays hidden — each with a simple fix.">أربعة أسباب شائعة لاختفاء الزر — وكلها لها حل بسيط.</p>
+</div>
+    <div class="tips-grid">
+      <article class="tip-card" data-reveal>
+        <span class="tip-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-retry"/></svg></span>
+        <h3 data-en="Refresh the page">حدّث الصفحة</h3>
+        <p data-en="If you installed or updated the extension while Telegram Web was open, reload the tab so the new content script can run.">إذا ثبّت الإضافة أو حدّثتها وتيليجرام ويب مفتوح، أعد تحميل الصفحة ليعمل سكربت المحتوى الجديد.</p>
+      </article>
+      <article class="tip-card" data-reveal style="--delay:60ms">
+        <span class="tip-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg></span>
+        <h3 data-en="Wait for the media source">انتظر اكتمال مصدر الوسائط</h3>
+        <p data-en="The button only appears once the media data is actually loaded in the page and its source can be resolved. Give a slow chat a second.">لا يظهر الزر إلا بعد تحميل بيانات الوسائط فعليًا في الصفحة وإمكانية استخراج مصدرها. امنح المحادثات الثقيلة ثانية.</p>
+      </article>
+      <article class="tip-card" data-reveal style="--delay:120ms">
+        <span class="tip-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-folder"/></svg></span>
+        <h3 data-en="Media only">الوسائط المدعومة فقط</h3>
+        <p data-en="Polls, locations, contact cards and other non-media messages do not get a button. It is a media downloader, not a page saver.">الاستفتاءات والمواقع وبطاقات جهات الاتصال وبقية الرسائل غير الوسائطية لا تحصل على زر. الإضافة لتنزيل الوسائط فقط.</p>
+      </article>
+      <article class="tip-card" data-reveal style="--delay:180ms">
+        <span class="tip-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg></span>
+        <h3 data-en="Expired file reference">مرجع ملف منتهي</h3>
+        <p data-en="If the server answers 403 or 404, the file reference has likely expired. Reopen the chat to refresh it, then retry from the panel.">إذا ردّ الخادم بـ 403 أو 404 فالأرجح أن مرجع الملف انتهت صلاحيته. أعد فتح المحادثة لتجديده، ثم أعد المحاولة من اللوحة.</p>
+      </article>
+    </div>
+    <div class="section-foot" data-reveal>
+      <a class="section-link" href="faq.html">
+        <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg>
+        <span data-en="More answers on the FAQ page">المزيد من الأجوبة في صفحة الأسئلة</span>
+        <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-cta" data-reveal>
+      <div class="footer-cta-glow" aria-hidden="true"></div>
+      <div class="cta-pills" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <div class="footer-cta-text">
+        <h2>
+          <span data-en="Ready to save your first video?">جاهز تنزّل أول فيديو؟</span>
+          <span class="grad-text" data-en="Grab the ready extension.">حمّل الإضافة الجاهزة.</span>
+        </h2>
+        <p data-en="Download the ready ZIP, unzip it, then add the folder from chrome://extensions with Developer mode and Load unpacked. Under a minute.">نزّل ملف ZIP الجاهز، فك الضغط، ثم أضف المجلد من صفحة الإضافات عبر «وضع المطور» و«Load unpacked». أقل من دقيقة.</p>
+      </div>
+      <div class="footer-cta-actions">
+        <a class="btn btn-primary btn-lg" href="https://github.com/Aetherdz/telegram-media-saver/releases/latest/download/telegram-media-saver-v1.0.0.zip">
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
+          <span data-en="Download v1.0.0 (ZIP)">تحميل الإصدار v1.0.0 (ZIP)</span>
+        </a>
+        <a class="btn btn-glass btn-lg" href="install.html">
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-terminal"/></svg>
+          <span data-en="Installation guide">دليل التثبيت</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Telegram Media Saver">
+          <span class="brand-mark-wrap"><img class="brand-mark" src="assets/icon128.png" width="42" height="42" alt="" loading="lazy"></span>
+          <span class="brand-text">
+            <strong>Telegram Media Saver</strong>
+            <small data-en="In-browser Telegram Web downloader">تنزيل وسائط تيليجرام داخل المتصفح</small>
+          </span>
+        </a>
+        <p data-en="A Chrome extension that downloads Telegram Web K and Web A media in-browser, including channels where saving is restricted.">إضافة Chrome تنزّل وسائط Telegram Web K و Web A داخل المتصفح، بما فيها القنوات التي يكون فيها الحفظ مقيّدًا.</p>
+        <span class="palette-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+
+      <nav class="footer-col" aria-label="روابط الصفحات" data-en-aria-label="Site pages">
+        <h3 data-en="Pages">الصفحات</h3>
+        <a href="index.html" data-en="Home">الرئيسية</a>
+        <a href="examples.html" data-en="Examples">الأمثلة</a>
+        <a href="features.html" data-en="Features">المزايا</a>
+        <a href="install.html" data-en="Install">التثبيت</a>
+        <a href="faq.html" data-en="FAQ">الأسئلة الشائعة</a>
+      </nav>
+
+      <nav class="footer-col" aria-label="روابط المشروع" data-en-aria-label="Project links">
+        <h3 data-en="Project">المشروع</h3>
+        <a href="https://github.com/Aetherdz/telegram-media-saver" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/Aetherdz/telegram-media-saver/releases" target="_blank" rel="noopener" data-en="Releases">الإصدارات</a>
+        <a href="https://github.com/Aetherdz/telegram-media-saver/issues" target="_blank" rel="noopener" data-en="Issues">المشكلات</a>
+        <a href="https://github.com/Aetherdz/telegram-media-saver/blob/main/LICENSE" target="_blank" rel="noopener" data-en="License (GPL-3.0)">الترخيص (GPL-3.0)</a>
+      </nav>
+
+      <div class="footer-col">
+        <h3 data-en="Credits">الفضل</h3>
+        <p class="footer-credit" data-en="Download engine and UI baseline adapted from Neet-Nestor/Telegram-Media-Downloader (GPL-3.0), with substantial changes for an installable MV3 extension.">محرك التنزيل والواجهة الأساسية مقتبسان من Neet-Nestor/Telegram-Media-Downloader (GPL-3.0)، مع تعديلات كبيرة لتصبح إضافة MV3 قابلة للتثبيت.</p>
+        <a class="subtle-link" href="https://github.com/Neet-Nestor/Telegram-Media-Downloader" target="_blank" rel="noopener">
+          <span>Neet-Nestor/Telegram-Media-Downloader</span>
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-external"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© <span id="year">2026</span> Telegram Media Saver</span>
+      <span data-en="Licensed under GPL-3.0-or-later">مرخّص تحت GPL-3.0-or-later</span>
+      <span data-en="Not affiliated with Telegram">غير مرتبط بتيليجرام</span>
+    </div>
+  </div>
+</footer>
+<dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-caption">
+  <button type="button" class="lightbox-close" id="lightbox-close" aria-label="إغلاق" data-en-aria-label="Close">
+    <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>
+  </button>
+  <img id="lightbox-img" alt="">
+  <div class="lightbox-bar">
+    <span id="lightbox-caption"></span>
+  </div>
+</dialog>
+</body>
+</html>

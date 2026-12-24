@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-en="Install — Telegram Media Saver">التثبيت — Telegram Media Saver</title>
+  <meta name="description" content="ثبّت Telegram Media Saver في خمس خطوات: نزّل ملف ZIP الجاهز، فك الضغط، افتح chrome://extensions، فعّل وضع المطور، واختر Load unpacked. أو ابنِ الإضافة من المصدر." data-en-content="Install Telegram Media Saver in five steps: download the ready ZIP, unzip it, open chrome://extensions, enable Developer mode, and choose Load unpacked. Or build it from source.">
+  <meta name="theme-color" content="#10112a">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://aetherdz.github.io/telegram-media-saver/install.html">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icon32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/icon16.png">
+  <link rel="apple-touch-icon" href="assets/icon128.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Telegram Media Saver">
+  <meta property="og:title" content="Install — Telegram Media Saver">
+  <meta property="og:description" content="Download the ready ZIP, load it unpacked with Developer mode in under a minute, and see how updates and troubleshooting work.">
+  <meta property="og:url" content="https://aetherdz.github.io/telegram-media-saver/install.html">
+  <meta property="og:image" content="https://aetherdz.github.io/telegram-media-saver/assets/preview-chat-en.webp">
+  <meta property="og:image:alt" content="Telegram Media Saver extension preview">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Install — Telegram Media Saver">
+  <meta name="twitter:description" content="Download the ready ZIP, load it unpacked with Developer mode in under a minute, and see how updates and troubleshooting work.">
+  <meta name="twitter:image" content="https://aetherdz.github.io/telegram-media-saver/assets/preview-chat-en.webp">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+(function () {
+  var d = document.documentElement;
+  d.classList.add("js");
+  var lang = "ar";
+  try {
+    var saved = localStorage.getItem("tms-site-lang");
+    var nav = (navigator.languages && navigator.languages[0]) || navigator.language || "ar";
+    lang = (saved === "ar" || saved === "en") ? saved : (/^ar\b/i.test(nav) ? "ar" : "en");
+  } catch (e) {}
+  d.lang = lang;
+  d.dir = lang === "ar" ? "rtl" : "ltr";
+  d.setAttribute("data-lang", lang);
+  var f = document.createElement("link");
+  f.rel = "preload";
+  f.as = "font";
+  f.type = "font/woff2";
+  f.crossOrigin = "anonymous";
+  f.href = lang === "ar" ? "assets/fonts/ibm-plex-sans-arabic-700-arabic.woff2" : "assets/fonts/space-grotesk-latin.woff2";
+  document.head.appendChild(f);
+})();
+</script>
+  <script src="app.js" defer></script>
+</head>
+<body class="page-install">
+<a class="skip-link" href="#main" data-en="Skip to content">تجاوز إلى المحتوى</a>
+<svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 16.5v2A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-2"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.17c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.2c0 4.2 2.8 7.4 7 9.3 4.2-1.9 7-5.1 7-9.3V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.2 10"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="12.5" height="12" rx="2.5"/><path d="m15.5 10.5 5-3v9l-5-3"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.4"/><path d="m4 17 4.8-4.8 3.7 3.7 2.7-2.7L20 17"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.5V5.5l10-2v12"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8l-5-5Z"/><path d="M14 3v5h5"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5 4.5 14H11l-1 7.5L18.5 10H12l1-7.5Z"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15.5 4v16"/><path d="M7 9h4.5M7 13h3"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17"/><path d="M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3Z"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h15"/><path d="m13.5 6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 10.5 13.5"/><path d="M18.5 14v4a2.5 2.5 0 0 1-2.5 2.5H6.5A2.5 2.5 0 0 1 4 18V8.5A2.5 2.5 0 0 1 6.5 6h4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5L8 5.5Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+    <symbol id="i-retry" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L20 9.5"/><path d="M20 4.5v5h-5"/><path d="M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4 14.5"/><path d="M4 19.5v-5h5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3"/><path d="M12.5 15H17"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3l2 2.5h7A2.5 2.5 0 0 1 20.5 10v7A2.5 2.5 0 0 1 18 19.5H6A2.5 2.5 0 0 1 3.5 17V7.5Z"/></symbol>
+  </defs>
+</svg>
+<div class="bg-aurora" aria-hidden="true">
+  <span class="blob blob-1"></span>
+  <span class="blob blob-2"></span>
+  <span class="blob blob-3"></span>
+  <span class="blob blob-4"></span>
+  <span class="blob blob-5"></span>
+  <span class="bg-grid"></span>
+  <span class="bg-noise"></span>
+</div>
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="Telegram Media Saver">
+      <span class="brand-mark-wrap"><img class="brand-mark" src="assets/icon128.png" width="42" height="42" alt=""></span>
+      <span class="brand-text">
+        <strong>Telegram Media Saver</strong>
+        <small data-en="Telegram Web downloader">تنزيل وسائط تيليجرام</small>
+      </span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label="القائمة الرئيسية" data-en-aria-label="Main navigation">
+        <a href="index.html" data-en="Home">الرئيسية</a>
+        <a href="examples.html" data-en="Examples">الأمثلة</a>
+        <a href="features.html" data-en="Features">المزايا</a>
+        <a href="install.html" class="is-active" aria-current="page" data-en="Install">التثبيت</a>
+        <a href="faq.html" data-en="FAQ">الأسئلة</a>
+        <a class="nav-cta" href="https://github.com/Aetherdz/telegram-media-saver/releases/latest/download/telegram-media-saver-v1.0.0.zip">
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
+          <span data-en="Download extension (ZIP)">تحميل الإضافة (ZIP)</span>
+        </a>
+    </nav>
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="اللغة" data-en-aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="ar" aria-pressed="true" aria-label="العربية">ع</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" aria-label="English">EN</button>
+      </div>
+      <a class="btn btn-ghost header-github" href="https://github.com/Aetherdz/telegram-media-saver" target="_blank" rel="noopener">
+        <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-github"/></svg>
+        <span>GitHub</span>
+      </a>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="فتح القائمة" data-en-aria-label="Open menu">
+        <svg class="ico ico-menu" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg>
+        <svg class="ico ico-close" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="page-hero ph-blue">
+  <div class="container page-hero-grid">
+    <div class="page-hero-copy">
+      <nav class="crumbs" aria-label="مسار التنقل" data-en-aria-label="Breadcrumb">
+        <a href="index.html" data-en="Home">الرئيسية</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" data-en="Install">التثبيت</span>
+      </nav>
+      <span class="kicker kicker-blue" data-en="Install">التثبيت</span>
+      <h1>
+        <span data-en="From the ZIP to your first download,">من ملف الـ ZIP إلى أول تنزيل،</span>
+        <span class="grad-text" data-en="in five steps.">في خمس خطوات.</span>
+      </h1>
+      <p class="lede" data-en="A local, unpublished extension. Download the ready package and add it from the extensions page with Developer mode — you need desktop Chrome or Chromium 111 or newer.">إضافة محلية غير منشورة على متجر Chrome. نزّل الحزمة الجاهزة وأضفها من صفحة الإضافات عبر «وضع المطور» — تحتاج Chrome أو Chromium 111 أو أحدث على الحاسوب.</p>
+      <div class="page-hero-actions">
+        <a class="btn btn-primary btn-lg" href="https://github.com/Aetherdz/telegram-media-saver/releases/latest/download/telegram-media-saver-v1.0.0.zip">
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
+          <span data-en="Download the ready ZIP">تحميل ملف ZIP الجاهز</span>
+        </a>
+        <a class="btn btn-glass btn-lg" href="#steps">
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-terminal"/></svg>
+          <span data-en="Jump to the steps">انتقل إلى الخطوات</span>
+        </a>
+      </div>
+    </div>
+    <div class="page-hero-art art-install" aria-hidden="true">
+      <span class="art-glow"></span>
+      <div class="art-term">
+        <div class="art-term-head"><span class="tree-dots"><i></i><i></i><i></i></span><code dir="ltr">chrome://extensions</code></div>
+        <div class="art-term-line"><span class="mini-toggle"></span><span data-en="Developer mode">وضع المطور</span></div>
+        <div class="art-term-line"><span class="art-btn">Load unpacked</span></div>
+        <div class="art-term-line art-term-ok"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-en="Telegram Media Saver 1.0.0 is installed">تم تثبيت Telegram Media Saver 1.0.0</span></div>
+      </div>
+      <div class="art-zip">
+        <img src="assets/icon128.png" width="44" height="44" alt="" loading="lazy">
+        <div>
+          <strong>telegram-media-saver-v1.0.0.zip</strong>
+          <small data-en="Ready to download">جاهز للتحميل</small>
+        </div>
+        <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
+      </div>
+      <span class="art-chip chip-a"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-shield"/></svg><span data-en="Zero permissions">بدون صلاحيات</span></span>
+    </div>
+  </div>
+</section>
+
+<section class="section install" id="steps">
+  <div class="container">
+    <div class="section-head" data-reveal>
+  <span class="kicker kicker-blue" data-en="Five steps">خمس خطوات</span>
+  <h2><span data-en="Install it">ثبّتها</span> <span class="grad-text" data-en="step by step.">خطوة بخطوة.</span></h2>
+  <p data-en="Follow the steps in order; all you need is a recent Chromium browser and a permanent folder you will not delete later.">اتبع الخطوات بالترتيب؛ كل ما تحتاجه هو متصفح Chromium حديث ومجلد دائم لا تحذفه لاحقًا.</p>
+</div>
+    <div class="install-grid">
+  <ol class="install-steps">
+    <li data-reveal>
+      <span class="step-num step-num-blue">1</span>
+      <div>
+        <h3 data-en="Download the ready release ZIP">نزّل ملف الإصدار الجاهز</h3>
+        <p><span data-en="One ZIP with manifest.json, source, icons and license:">ملف ZIP واحد يحتوي manifest.json والمصدر والأيقونات والترخيص:</span>
+          <a class="inline-link" href="https://github.com/Aetherdz/telegram-media-saver/releases/latest/download/telegram-media-saver-v1.0.0.zip">telegram-media-saver-v1.0.0.zip <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg></a>
+        </p>
+      </div>
+    </li>
+    <li data-reveal style="--delay:60ms">
+      <span class="step-num step-num-lav">2</span>
+      <div>
+        <h3 data-en="Unzip it">فك الضغط</h3>
+        <p data-en="Extract the folder somewhere permanent that you will not delete later.">استخرج المجلد في مكان ثابت لا تحذفه لاحقًا.</p>
+      </div>
+    </li>
+    <li data-reveal style="--delay:120ms">
+      <span class="step-num step-num-pink">3</span>
+      <div>
+        <h3 data-en="Open the extensions page">افتح صفحة الإضافات</h3>
+        <p><span data-en="Type">اكتب في شريط العنوان</span> <code class="inline-code" dir="ltr">chrome://extensions</code> <span data-en="and turn on Developer mode.">ثم فعّل «وضع المطور» (Developer mode).</span></p>
+      </div>
+    </li>
+    <li data-reveal style="--delay:180ms">
+      <span class="step-num step-num-cyan">4</span>
+      <div>
+        <h3 data-en="Choose Load unpacked">اختر Load unpacked</h3>
+        <p data-en="Click Load unpacked and select the extracted folder that contains manifest.json.">اضغط «تحميل إضافة غير مجمّعة» (Load unpacked) واختر المجلد المستخرج الذي يحتوي manifest.json.</p>
+      </div>
+    </li>
+    <li data-reveal style="--delay:240ms">
+      <span class="step-num step-num-indigo">5</span>
+      <div>
+        <h3 data-en="Open Telegram Web">افتح تيليجرام ويب</h3>
+        <p><span data-en="Sign in at">سجّل الدخول على</span> <code class="inline-code" dir="ltr">web.telegram.org/k/</code> <span data-en="or">أو</span> <code class="inline-code" dir="ltr">web.telegram.org/a/</code> <span data-en="— the buttons appear on media right away.">— وستظهر الأزرار على الوسائط فورًا.</span></p>
+      </div>
+    </li>
+  </ol>
+
+  <aside class="install-side">
+    <div class="release-card" data-reveal>
+      <div class="release-top">
+        <img src="assets/icon128.png" width="52" height="52" alt="">
+        <div>
+          <strong>Telegram Media Saver</strong>
+          <small data-en="Chrome / Chromium extension · Manifest V3">إضافة Chrome / Chromium · Manifest V3</small>
+        </div>
+        <span class="version-badge">v1.0.0</span>
+      </div>
+      <a class="btn btn-primary btn-block" href="https://github.com/Aetherdz/telegram-media-saver/releases/latest/download/telegram-media-saver-v1.0.0.zip">
+        <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
+        <span data-en="Download telegram-media-saver-v1.0.0.zip">تحميل telegram-media-saver-v1.0.0.zip</span>
+      </a>
+      <div class="release-meta">
+        <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Chrome 111+</span>
+        <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Manifest V3</span>
+        <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>GPL-3.0</span>
+      </div>
+      <a class="subtle-link" href="https://github.com/Aetherdz/telegram-media-saver/releases" target="_blank" rel="noopener">
+        <span data-en="All releases on GitHub">كل الإصدارات على GitHub</span>
+        <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-external"/></svg>
+      </a>
+    </div>
+
+    <div class="tree-card" data-reveal style="--delay:90ms">
+      <div class="tree-head">
+        <span class="tree-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span data-en="What is inside the ZIP">محتويات الحزمة</span>
+      </div>
+      <pre class="tree" dir="ltr"><code>telegram-media-saver/
+├── manifest.json
+├── src/
+│   ├── core.js
+│   └── content.js
+├── icons/
+│   ├── icon16.png
+│   ├── icon32.png
+│   ├── icon48.png
+│   └── icon128.png
+├── LICENSE
+└── README.md</code></pre>
+    </div>
+
+    <details class="build-details" data-reveal style="--delay:160ms">
+      <summary>
+        <span data-en="Build from source instead">أو ابنِها من المصدر</span>
+        <svg class="ico chev" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg>
+      </summary>
+      <div class="build-body">
+        <div class="snippet">
+          <div class="snippet-head">
+            <span class="snippet-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <button type="button" class="copy-btn" data-copy="#build-code" aria-label="نسخ الأوامر" data-en-aria-label="Copy commands" title="نسخ الأوامر" data-en-title="Copy commands">
+              <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg>
+              <span class="copy-text" data-en="Copy">نسخ</span>
+            </button>
+          </div>
+          <pre dir="ltr"><code id="build-code">git clone https://github.com/Aetherdz/telegram-media-saver.git
+cd telegram-media-saver
+npm install
+npm run build</code></pre>
+        </div>
+        <p><span data-en="Then choose the generated">ثم اختر مجلد</span> <code class="inline-code" dir="ltr">dist/</code> <span data-en="folder from Load unpacked. Run">من Load unpacked. ولتشغيل الاختبارات:</span> <code class="inline-code" dir="ltr">npm test</code>.</p>
+      </div>
+    </details>
+  </aside>
+</div>
+    <div class="install-facts">
+  <div class="fact" data-reveal>
+    <span class="fact-ico fact-blue"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-shield"/></svg></span>
+    <div>
+      <strong data-en="No permissions requested">بدون أي صلاحيات</strong>
+      <small data-en="The manifest asks for nothing — read it yourself.">الـ manifest لا يطلب أي أذونات — راجعه بنفسك.</small>
+    </div>
+  </div>
+  <div class="fact" data-reveal style="--delay:70ms">
+    <span class="fact-ico fact-lav"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-bolt"/></svg></span>
+    <div>
+      <strong data-en="Chrome 111 or newer">Chrome 111 أو أحدث</strong>
+      <small data-en="Any recent desktop Chromium browser works.">يعمل على أي متصفح Chromium حديث على الحاسوب.</small>
+    </div>
+  </div>
+  <div class="fact" data-reveal style="--delay:140ms">
+    <span class="fact-ico fact-pink"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-retry"/></svg></span>
+    <div>
+      <strong data-en="Simple manual updates">تحديث يدوي بسيط</strong>
+      <small data-en="Download the new ZIP, extract over the same folder, press reload.">نزّل الـ ZIP الجديد، استخرجه فوق نفس المجلد، ثم اضغط إعادة التحميل.</small>
+    </div>
+  </div>
+</div>
+  </div>
+</section>
+
+<section class="section after" id="after">
+  <div class="container">
+    <div class="section-head" data-reveal>
+  <span class="kicker kicker-cyan" data-en="After installing">بعد التثبيت</span>
+  <h2><span data-en="Your first download,">أول تنزيل لك،</span> <span class="grad-text" data-en="in three moves.">في ثلاث حركات.</span></h2>
+  <p data-en="No extra setup is needed: open Telegram Web and the buttons are already sitting on the media.">لا تحتاج أي إعداد إضافي: افتح تيليجرام ويب وستجد الأزرار على الوسائط مباشرة.</p>
+</div>
+    <div class="after-grid">
+      <article class="after-card" data-reveal>
+        <span class="after-num">1</span>
+        <span class="after-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-panel"/></svg></span>
+        <h3 data-en="Open Telegram Web">افتح تيليجرام ويب</h3>
+        <p data-en="Sign in at web.telegram.org/k/ or web.telegram.org/a/ and open any chat or channel that has media.">سجّل الدخول على web.telegram.org/k/ أو web.telegram.org/a/ وافتح أي محادثة أو قناة فيها وسائط.</p>
+      </article>
+      <article class="after-card" data-reveal style="--delay:80ms">
+        <span class="after-num">2</span>
+        <span class="after-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg></span>
+        <h3 data-en="Press the download button">اضغط زر التنزيل</h3>
+        <p data-en="You will find it on top of videos, on every album photo, and at the edge of document and audio rows.">ستجده فوق الفيديو، وعلى كل صورة في الألبوم، وعلى طرف صفوف المستندات والصوت.</p>
+      </article>
+      <article class="after-card" data-reveal style="--delay:160ms">
+        <span class="after-num">3</span>
+        <span class="after-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-layers"/></svg></span>
+        <h3 data-en="Follow the downloads panel">تابع لوحة التنزيلات</h3>
+        <p data-en="The panel appears in the corner with progress, speed, size, cancel and retry — and keeps the last 20 tasks.">تظهر اللوحة في الزاوية وتعرض التقدّم والسرعة والحجم والإلغاء وإعادة المحاولة — وتحتفظ بآخر 20 مهمة.</p>
+      </article>
+    </div>
+    <div class="section-foot" data-reveal>
+      <a class="section-link" href="examples.html">
+        <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-image"/></svg>
+        <span data-en="See what the buttons and saved files look like">شاهد شكل الأزرار والملفات المحفوظة</span>
+        <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section update" id="update">
+  <div class="container">
+    <div class="update-panel" data-reveal>
+      <span class="update-glow" aria-hidden="true"></span>
+      <div class="update-copy">
+        <span class="kicker kicker-lav" data-en="Updates">التحديثات</span>
+        <h2>
+          <span data-en="Updating is manual —">التحديث يدوي —</span>
+          <span class="grad-text" data-en="and takes 20 seconds.">ولا يأخذ أكثر من 20 ثانية.</span>
+        </h2>
+        <ol class="update-steps">
+          <li><b>1</b><span data-en="Download the new ZIP from the releases page.">نزّل ملف ZIP الجديد من صفحة الإصدارات.</span></li>
+          <li><b>2</b><span data-en="Extract it over the same folder, replacing the old files.">استخرجه فوق نفس المجلد مع استبدال الملفات القديمة.</span></li>
+          <li><b>3</b><span data-en="Open chrome://extensions and press the reload button on the extension.">افتح chrome://extensions واضغط زر إعادة التحميل على الإضافة.</span></li>
+        </ol>
+      </div>
+      <aside class="update-side">
+        <span class="update-side-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg></span>
+        <h3 data-en="Keep the folder">احتفظ بالمجلد</h3>
+        <p data-en="Chrome loads the extension directly from the extracted folder in Developer mode. If you delete or move it, the extension stops working.">Chrome يحمّل الإضافة مباشرة من المجلد المستخرج في وضع المطور. إذا حذفته أو نقلته سيتوقف عمل الإضافة.</p>
+        <a class="btn btn-glass" href="https://github.com/Aetherdz/telegram-media-saver/releases" target="_blank" rel="noopener">
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-external"/></svg>
+          <span data-en="Releases on GitHub">الإصدارات على GitHub</span>
+        </a>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="section trouble" id="trouble">
+  <div class="container">
+    <div class="section-head" data-reveal>
+  <span class="kicker kicker-cream" data-en="Troubleshooting">حل المشكلات</span>
+  <h2><span data-en="Something not working?">شيء ما لا يعمل؟</span> <span class="grad-text" data-en="Start here.">ابدأ من هنا.</span></h2>
+  <p data-en="Four common issues and their direct fixes. If they do not help, the FAQ page has the full details.">أربع مشكلات شائعة وحلولها المباشرة. وإن لم تُحلّ، صفحة الأسئلة فيها التفاصيل الكاملة.</p>
+</div>
+    <div class="trouble-grid">
+      <article class="trouble-card" data-reveal>
+  <span class="trouble-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg></span>
+  <h3 data-en="The button does not appear on media">الزر لا يظهر على الوسائط</h3>
+  <p data-en="Make sure you are on web.telegram.org/k/ or /a/, then reload the page after installing or updating the extension. Reopen the chat if it was already open.">تأكد أنك على web.telegram.org/k/ أو /a/ ثم أعد تحميل الصفحة بعد تثبيت الإضافة أو تحديثها. أعد فتح المحادثة إن كانت قديمة.</p>
+</article>
+      <article class="trouble-card" data-reveal style="--delay:60ms">
+  <span class="trouble-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg></span>
+  <h3 data-en="The download fails with 403 or 404">فشل التنزيل برمز 403 أو 404</h3>
+  <p data-en="A file reference expires after a while. Reopen the chat to refresh it, then press retry in the panel.">مرجع الملف (file_reference) ينتهي بعد فترة. أعد فتح المحادثة لتجديده، ثم اضغط إعادة المحاولة في اللوحة.</p>
+</article>
+      <article class="trouble-card" data-reveal style="--delay:120ms">
+  <span class="trouble-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-retry"/></svg></span>
+  <h3 data-en="The download stalls or slows down">التنزيل يتوقف أو يبطؤ</h3>
+  <p data-en="Press cancel then retry from the panel. Also check your connection and that a firewall is not blocking Range requests.">اضغط إلغاء ثم إعادة المحاولة من اللوحة. تأكد أيضًا من ثبات الاتصال ومن أن جدار الحماية لا يحجب طلبات Range.</p>
+</article>
+      <article class="trouble-card" data-reveal style="--delay:180ms">
+  <span class="trouble-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg></span>
+  <h3 data-en="The interface language is wrong">لغة الواجهة غير مناسبة</h3>
+  <p data-en="From the downloads panel, press the settings gear button and choose Arabic, English or Auto. The choice is saved in localStorage.">من لوحة التنزيلات اضغط زر الإعدادات (الترس) ثم اختر العربية أو English أو تلقائي. يُحفظ الاختيار في localStorage.</p>
+</article>
+    </div>
+    <div class="section-foot" data-reveal>
+      <a class="section-link" href="faq.html">
+        <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg>
+        <span data-en="Read all FAQ answers">اقرأ كل الأجوبة في صفحة الأسئلة</span>
+        <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-cta" data-reveal>
+      <div class="footer-cta-glow" aria-hidden="true"></div>
+      <div class="cta-pills" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <div class="footer-cta-text">
+        <h2>
+          <span data-en="Ready to save your first video?">جاهز تنزّل أول فيديو؟</span>
+          <span class="grad-text" data-en="Grab the ready extension.">حمّل الإضافة الجاهزة.</span>
+        </h2>
+        <p data-en="Download the ready ZIP, unzip it, then add the folder from chrome://extensions with Developer mode and Load unpacked. Under a minute.">نزّل ملف ZIP الجاهز، فك الضغط، ثم أضف المجلد من صفحة الإضافات عبر «وضع المطور» و«Load unpacked». أقل من دقيقة.</p>
+      </div>
+      <div class="footer-cta-actions">
+        <a class="btn btn-primary btn-lg" href="https://github.com/Aetherdz/telegram-media-saver/releases/latest/download/telegram-media-saver-v1.0.0.zip">
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
+          <span data-en="Download v1.0.0 (ZIP)">تحميل الإصدار v1.0.0 (ZIP)</span>
+        </a>
+        <a class="btn btn-glass btn-lg" href="install.html">
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-terminal"/></svg>
+          <span data-en="Installation guide">دليل التثبيت</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Telegram Media Saver">
+          <span class="brand-mark-wrap"><img class="brand-mark" src="assets/icon128.png" width="42" height="42" alt="" loading="lazy"></span>
+          <span class="brand-text">
+            <strong>Telegram Media Saver</strong>
+            <small data-en="In-browser Telegram Web downloader">تنزيل وسائط تيليجرام داخل المتصفح</small>
+          </span>
+        </a>
+        <p data-en="A Chrome extension that downloads Telegram Web K and Web A media in-browser, including channels where saving is restricted.">إضافة Chrome تنزّل وسائط Telegram Web K و Web A داخل المتصفح، بما فيها القنوات التي يكون فيها الحفظ مقيّدًا.</p>
+        <span class="palette-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+
+      <nav class="footer-col" aria-label="روابط الصفحات" data-en-aria-label="Site pages">
+        <h3 data-en="Pages">الصفحات</h3>
+        <a href="index.html" data-en="Home">الرئيسية</a>
+        <a href="examples.html" data-en="Examples">الأمثلة</a>
+        <a href="features.html" data-en="Features">المزايا</a>
+        <a href="install.html" data-en="Install">التثبيت</a>
+        <a href="faq.html" data-en="FAQ">الأسئلة الشائعة</a>
+      </nav>
+
+      <nav class="footer-col" aria-label="روابط المشروع" data-en-aria-label="Project links">
+        <h3 data-en="Project">المشروع</h3>
+        <a href="https://github.com/Aetherdz/telegram-media-saver" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/Aetherdz/telegram-media-saver/releases" target="_blank" rel="noopener" data-en="Releases">الإصدارات</a>
+        <a href="https://github.com/Aetherdz/telegram-media-saver/issues" target="_blank" rel="noopener" data-en="Issues">المشكلات</a>
+        <a href="https://github.com/Aetherdz/telegram-media-saver/blob/main/LICENSE" target="_blank" rel="noopener" data-en="License (GPL-3.0)">الترخيص (GPL-3.0)</a>
+      </nav>
+
+      <div class="footer-col">
+        <h3 data-en="Credits">الفضل</h3>
+        <p class="footer-credit" data-en="Download engine and UI baseline adapted from Neet-Nestor/Telegram-Media-Downloader (GPL-3.0), with substantial changes for an installable MV3 extension.">محرك التنزيل والواجهة الأساسية مقتبسان من Neet-Nestor/Telegram-Media-Downloader (GPL-3.0)، مع تعديلات كبيرة لتصبح إضافة MV3 قابلة للتثبيت.</p>
+        <a class="subtle-link" href="https://github.com/Neet-Nestor/Telegram-Media-Downloader" target="_blank" rel="noopener">
+          <span>Neet-Nestor/Telegram-Media-Downloader</span>
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-external"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© <span id="year">2026</span> Telegram Media Saver</span>
+      <span data-en="Licensed under GPL-3.0-or-later">مرخّص تحت GPL-3.0-or-later</span>
+      <span data-en="Not affiliated with Telegram">غير مرتبط بتيليجرام</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-en="Features — Telegram Media Saver">المزايا — Telegram Media Saver</title>
+  <meta name="description" content="مزايا Telegram Media Saver: زر على كل وسائط، تنزيل مُجزّأ 4MB، إلغاء وإعادة محاولة، أسماء وامتدادات صحيحة، عارض وقصص، عربي وEnglish، بدون صلاحيات، Web K و Web A." data-en-content="Telegram Media Saver features: a button on every media item, chunked 4 MB downloads, cancel and retry, correct names and extensions, viewer and stories, Arabic and English, zero permissions, Web K and Web A.">
+  <meta name="theme-color" content="#10112a">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://aetherdz.github.io/telegram-media-saver/features.html">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icon32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/icon16.png">
+  <link rel="apple-touch-icon" href="assets/icon128.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Telegram Media Saver">
+  <meta property="og:title" content="Features — Telegram Media Saver">
+  <meta property="og:description" content="Eight features, three steps under the hood, a Web K and Web A compatibility breakdown, and an honest list of what the extension does not do.">
+  <meta property="og:url" content="https://aetherdz.github.io/telegram-media-saver/features.html">
+  <meta property="og:image" content="https://aetherdz.github.io/telegram-media-saver/assets/preview-chat-en.webp">
+  <meta property="og:image:alt" content="Telegram Media Saver extension preview">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Features — Telegram Media Saver">
+  <meta name="twitter:description" content="Eight features, three steps under the hood, a Web K and Web A compatibility breakdown, and an honest list of what the extension does not do.">
+  <meta name="twitter:image" content="https://aetherdz.github.io/telegram-media-saver/assets/preview-chat-en.webp">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+(function () {
+  var d = document.documentElement;
+  d.classList.add("js");
+  var lang = "ar";
+  try {
+    var saved = localStorage.getItem("tms-site-lang");
+    var nav = (navigator.languages && navigator.languages[0]) || navigator.language || "ar";
+    lang = (saved === "ar" || saved === "en") ? saved : (/^ar\b/i.test(nav) ? "ar" : "en");
+  } catch (e) {}
+  d.lang = lang;
+  d.dir = lang === "ar" ? "rtl" : "ltr";
+  d.setAttribute("data-lang", lang);
+  var f = document.createElement("link");
+  f.rel = "preload";
+  f.as = "font";
+  f.type = "font/woff2";
+  f.crossOrigin = "anonymous";
+  f.href = lang === "ar" ? "assets/fonts/ibm-plex-sans-arabic-700-arabic.woff2" : "assets/fonts/space-grotesk-latin.woff2";
+  document.head.appendChild(f);
+})();
+</script>
+  <script src="app.js" defer></script>
+</head>
+<body class="page-features">
+<a class="skip-link" href="#main" data-en="Skip to content">تجاوز إلى المحتوى</a>
+<svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 16.5v2A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-2"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.17c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.2c0 4.2 2.8 7.4 7 9.3 4.2-1.9 7-5.1 7-9.3V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.2 10"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="12.5" height="12" rx="2.5"/><path d="m15.5 10.5 5-3v9l-5-3"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.4"/><path d="m4 17 4.8-4.8 3.7 3.7 2.7-2.7L20 17"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.5V5.5l10-2v12"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8l-5-5Z"/><path d="M14 3v5h5"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5 4.5 14H11l-1 7.5L18.5 10H12l1-7.5Z"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15.5 4v16"/><path d="M7 9h4.5M7 13h3"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17"/><path d="M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3Z"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h15"/><path d="m13.5 6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 10.5 13.5"/><path d="M18.5 14v4a2.5 2.5 0 0 1-2.5 2.5H6.5A2.5 2.5 0 0 1 4 18V8.5A2.5 2.5 0 0 1 6.5 6h4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5L8 5.5Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+    <symbol id="i-retry" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L20 9.5"/><path d="M20 4.5v5h-5"/><path d="M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4 14.5"/><path d="M4 19.5v-5h5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3"/><path d="M12.5 15H17"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3l2 2.5h7A2.5 2.5 0 0 1 20.5 10v7A2.5 2.5 0 0 1 18 19.5H6A2.5 2.5 0 0 1 3.5 17V7.5Z"/></symbol>
+  </defs>
+</svg>
+<div class="bg-aurora" aria-hidden="true">
+  <span class="blob blob-1"></span>
+  <span class="blob blob-2"></span>
+  <span class="blob blob-3"></span>
+  <span class="blob blob-4"></span>
+  <span class="blob blob-5"></span>
+  <span class="bg-grid"></span>
+  <span class="bg-noise"></span>
+</div>
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="Telegram Media Saver">
+      <span class="brand-mark-wrap"><img class="brand-mark" src="assets/icon128.png" width="42" height="42" alt=""></span>
+      <span class="brand-text">
+        <strong>Telegram Media Saver</strong>
+        <small data-en="Telegram Web downloader">تنزيل وسائط تيليجرام</small>
+      </span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label="القائمة الرئيسية" data-en-aria-label="Main navigation">
+        <a href="index.html" data-en="Home">الرئيسية</a>
+        <a href="examples.html" data-en="Examples">الأمثلة</a>
+        <a href="features.html" class="is-active" aria-current="page" data-en="Features">المزايا</a>
+        <a href="install.html" data-en="Install">التثبيت</a>
+        <a href="faq.html" data-en="FAQ">الأسئلة</a>
+        <a class="nav-cta" href="https://github.com/Aetherdz/telegram-media-saver/releases/latest/download/telegram-media-saver-v1.0.0.zip">
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
+          <span data-en="Download extension (ZIP)">تحميل الإضافة (ZIP)</span>
+        </a>
+    </nav>
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="اللغة" data-en-aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="ar" aria-pressed="true" aria-label="العربية">ع</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" aria-label="English">EN</button>
+      </div>
+      <a class="btn btn-ghost header-github" href="https://github.com/Aetherdz/telegram-media-saver" target="_blank" rel="noopener">
+        <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-github"/></svg>
+        <span>GitHub</span>
+      </a>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="فتح القائمة" data-en-aria-label="Open menu">
+        <svg class="ico ico-menu" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg>
+        <svg class="ico ico-close" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="page-hero ph-lav">
+  <div class="container page-hero-grid">
+    <div class="page-hero-copy">
+      <nav class="crumbs" aria-label="مسار التنقل" data-en-aria-label="Breadcrumb">
+        <a href="index.html" data-en="Home">الرئيسية</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" data-en="Features">المزايا</span>
+      </nav>
+      <span class="kicker kicker-lav" data-en="Features">المزايا</span>
+      <h1>
+        <span data-en="A full download engine,">محرك تنزيل كامل،</span>
+        <span class="grad-text" data-en="with zero permissions.">وبدون صلاحيات.</span>
+      </h1>
+      <p class="lede" data-en="Under the hood there is one script running in the page world: it watches media, resolves the right source, and downloads it in chunks — with no permissions and no servers.">تحت السطح يوجد سكربت واحد يعمل في عالم الصفحة: يلتقط الوسائط، يستخرج المصدر الصحيح، وينزّلها على أجزاء — بدون أي صلاحيات وبدون خوادم.</p>
+      <div class="page-hero-actions">
+        <a class="btn btn-primary btn-lg" href="https://github.com/Aetherdz/telegram-media-saver/releases/latest/download/telegram-media-saver-v1.0.0.zip">
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
+          <span data-en="Download the ready extension">تحميل الإضافة الجاهزة</span>
+        </a>
+        <a class="btn btn-glass btn-lg" href="examples.html">
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-image"/></svg>
+          <span data-en="See examples first">شاهد الأمثلة أولًا</span>
+        </a>
+      </div>
+    </div>
+    <div class="page-hero-art art-features" aria-hidden="true">
+      <span class="art-glow"></span>
+      <div class="af-grid">
+        <span class="af-tile af-blue"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-video"/></svg></span>
+        <span class="af-tile af-pink"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-image"/></svg></span>
+        <span class="af-tile af-lav"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-layers"/></svg></span>
+        <span class="af-tile af-cyan"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-music"/></svg></span>
+      </div>
+      <span class="art-chip chip-a"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-shield"/></svg><span data-en="Zero permissions">بدون صلاحيات</span></span>
+      <span class="art-chip chip-b"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-bolt"/></svg><span data-en="4 MB chunks">أجزاء 4 MB</span></span>
+      <span class="art-chip chip-c"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg>MAIN world</span>
+    </div>
+  </div>
+</section>
+
+<section class="section features" id="bento">
+  <div class="container">
+    <div class="section-head" data-reveal>
+  <span class="kicker kicker-lav" data-en="Eight features">ثماني مزايا</span>
+  <h2><span data-en="Every small detail,">كل التفاصيل الصغيرة،</span> <span class="grad-text" data-en="in its right place.">في مكانها الصحيح.</span></h2>
+  <p data-en="From the button on the media to merging chunks and saving the file under the right name — these are the core features.">من الزر فوق الوسائط إلى دمج الأجزاء وحفظ الملف بالاسم الصحيح — هذه هي المزايا الأساسية للإضافة.</p>
+</div>
+    <div class="bento">
+  <article class="bento-card span-6 accent-blue" data-reveal>
+    <div class="bento-top">
+      <span class="bento-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-video"/></svg></span>
+      <span class="bento-num" aria-hidden="true">01</span>
+    </div>
+    <h3 data-en="A button on every media item">زر على كل وسائط القناة</h3>
+    <p data-en="Videos, round notes, photos, albums, documents and voice messages — the button appears directly on the media in both Web K and Web A.">فيديو، رسائل دائرية، صور، ألبومات، مستندات ورسائل صوتية — يظهر الزر مباشرة فوق الوسائط في Web K و Web A.</p>
+    <div class="media-deck" aria-hidden="true">
+      <span class="deck-tile deck-video"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-video"/></svg><i class="deck-badge"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg></i></span>
+      <span class="deck-tile deck-photo"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-image"/></svg><i class="deck-badge"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg></i></span>
+      <span class="deck-tile deck-album"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-layers"/></svg><i class="deck-badge"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg></i></span>
+      <span class="deck-tile deck-doc"><span>PDF</span><i class="deck-badge"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg></i></span>
+      <span class="deck-tile deck-voice"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-music"/></svg><i class="deck-badge"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg></i></span>
+    </div>
+  </article>
+
+  <article class="bento-card span-3 accent-lav" data-reveal style="--delay:70ms">
+    <div class="bento-top">
+      <span class="bento-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-layers"/></svg></span>
+      <span class="bento-num" aria-hidden="true">02</span>
+    </div>
+    <h3 data-en="Chunked 4 MB downloads">تنزيل مُجزّأ بحجم 4MB</h3>
+    <p data-en="Sequential Range requests with progress, speed and ETA, merged into one clean file.">طلبات Range متسلسلة مع تقدّم وسرعة ووقت متبقٍ، تُدمج في ملف واحد سليم.</p>
+    <div class="mini-progress" aria-hidden="true">
+      <div class="mini-progress-bar"><span></span></div>
+      <div class="mini-progress-meta"><span>2.5 MB / 2.5 MB</span><b>100%</b></div>
+    </div>
+  </article>
+
+  <article class="bento-card span-3 accent-pink" data-reveal style="--delay:140ms">
+    <div class="bento-top">
+      <span class="bento-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-retry"/></svg></span>
+      <span class="bento-num" aria-hidden="true">03</span>
+    </div>
+    <h3 data-en="Cancel and retry">إلغاء وإعادة محاولة</h3>
+    <p data-en="Stop any download at any moment and retry in one tap, with a panel that keeps the last 20 tasks.">أوقف أي تنزيل في أي لحظة وأعد المحاولة بضغطة، مع لوحة تحتفظ بآخر 20 مهمة.</p>
+    <div class="pill-row" aria-hidden="true">
+      <span class="pill pill-pink"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x"/></svg><span data-en="Cancel">إلغاء</span></span>
+      <span class="pill pill-cyan"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-retry"/></svg><span data-en="Retry">إعادة المحاولة</span></span>
+      <span class="pill pill-lav"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-panel"/></svg>20</span>
+    </div>
+  </article>
+
+  <article class="bento-card span-4 accent-cream" data-reveal>
+    <div class="bento-top">
+      <span class="bento-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-file"/></svg></span>
+      <span class="bento-num" aria-hidden="true">04</span>
+    </div>
+    <h3 data-en="Correct names and extensions">أسماء وامتدادات صحيحة</h3>
+    <p data-en="Keeps the original filename and infers the extension from MIME, with careful handling of opaque responses.">يحافظ على اسم الملف الأصلي ويستنتج الامتداد من نوع MIME، مع معالجة دقيقة للاستجابات غير المعروفة.</p>
+    <div class="filename-chip" aria-hidden="true">
+      <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-file"/></svg>
+      <code>Brand-Guidelines-2026.pdf</code>
+    </div>
+  </article>
+
+  <article class="bento-card span-4 accent-cyan" data-reveal style="--delay:70ms">
+    <div class="bento-top">
+      <span class="bento-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-image"/></svg></span>
+      <span class="bento-num" aria-hidden="true">05</span>
+    </div>
+    <h3 data-en="Viewer and stories buttons">زر داخل العارض والقصص</h3>
+    <p data-en="An extra button in the Telegram media viewer toolbar on Web K and Web A — and support for stories too.">زر إضافي في شريط أدوات عارض الوسائط في Web K و Web A — مع دعم قصص تيليجرام أيضًا.</p>
+    <div class="pill-row" aria-hidden="true">
+      <span class="pill pill-cyan"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-image"/></svg>Viewer</span>
+      <span class="pill pill-lav"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-video"/></svg>Web K &amp; A</span>
+      <span class="pill pill-pink"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-spark"/></svg>Stories</span>
+    </div>
+  </article>
+
+  <article class="bento-card span-4 accent-indigo" data-reveal style="--delay:140ms">
+    <div class="bento-top">
+      <span class="bento-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg></span>
+      <span class="bento-num" aria-hidden="true">06</span>
+    </div>
+    <h3 data-en="Arabic / English with RTL">عربي / English مع RTL</h3>
+    <p data-en="Detects your browser language automatically and switches the whole UI, with a fully RTL panel and a saved preference.">تكتشف لغة المتصفح تلقائيًا وتبدّل الواجهة كاملة، مع لوحة RTL كاملة وإعداد محفوظ.</p>
+    <div class="lang-demo" aria-hidden="true">
+      <span class="lang-on">ع</span>
+      <span>EN</span>
+      <span class="lang-swap"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-retry"/></svg></span>
+    </div>
+  </article>
+
+  <article class="bento-card span-6 accent-lav" data-reveal>
+    <div class="bento-top">
+      <span class="bento-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-shield"/></svg></span>
+      <span class="bento-num" aria-hidden="true">07</span>
+    </div>
+    <h3 data-en="Zero permissions, zero servers">بدون صلاحيات، وبدون خادم</h3>
+    <p data-en="No permissions in the manifest and no server of our own: a MAIN-world script at document_start, with settings kept in localStorage only.">لا صلاحيات في الـ manifest ولا خادم خاص بالإضافة: سكربت في MAIN world عند document_start، وإعداداتك في localStorage فقط.</p>
+    <div class="pill-row">
+      <span class="pill pill-cyan"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-en="No permissions">بدون permissions</span></span>
+      <span class="pill pill-lav"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>MAIN world</span>
+      <span class="pill pill-blue"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>document_start</span>
+      <span class="pill pill-pink"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-en="localStorage only">localStorage فقط</span></span>
+    </div>
+  </article>
+
+  <article class="bento-card span-6 accent-cyan" data-reveal style="--delay:90ms">
+    <div class="bento-top">
+      <span class="bento-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-spark"/></svg></span>
+      <span class="bento-num" aria-hidden="true">08</span>
+    </div>
+    <h3 data-en="Web K and Web A">Web K و Web A</h3>
+    <p data-en="Ranged stream/ for Web K video, audio and documents, blob fetches for Web K photos, and blob media on Web A — all covered.">مسار stream مع Range لفيديو وصوت ومستندات Web K، وصور Web K عبر blob، ووسائط Web A عبر blob — كل ذلك مغطّى.</p>
+    <div class="host-list" dir="ltr">
+      <span class="host-chip"><i class="status-dot"></i><code>web.telegram.org/k/</code></span>
+      <span class="host-chip"><i class="status-dot"></i><code>web.telegram.org/a/</code></span>
+      <span class="host-chip"><i class="status-dot"></i><code>webk.telegram.org</code></span>
+      <span class="host-chip"><i class="status-dot"></i><code>webz.telegram.org</code></span>
+    </div>
+  </article>
+</div>
+  </div>
+</section>
+
+<section class="section how" id="how">
+  <div class="container">
+    <div class="section-head" data-reveal>
+  <span class="kicker kicker-cyan" data-en="How it works">كيف تعمل؟</span>
+  <h2><span data-en="Three steps">ثلاث خطوات</span> <span class="grad-text" data-en="under the hood.">تحت السطح.</span></h2>
+  <p data-en="No magic and no remote servers — just the page&#39;s own APIs and the browser download engine.">لا سحر ولا خوادم بعيدة — فقط واجهات الصفحة نفسها ومحرك التنزيل في المتصفح.</p>
+</div>
+    <ol class="steps">
+  <li class="step" data-reveal>
+    <span class="step-num">1</span>
+    <h3 data-en="Watches new media">تراقب الوسائط الجديدة</h3>
+    <p data-en="The content script runs in the page's MAIN world from document_start and matches videos, photos, documents and audio with their message objects.">سكربت المحتوى يعمل في عالم الصفحة (MAIN world) من لحظة document_start ويلتقط الفيديو والصور والمستندات والصوتيات مع كائنات رسائلها.</p>
+  </li>
+  <li class="step" data-reveal style="--delay:100ms">
+    <span class="step-num">2</span>
+    <h3 data-en="Resolves the right source">تحدد المصدر الصحيح</h3>
+    <p data-en="Web K documents and video become ranged stream/ URLs, Web K photos are fetched from their existing blob URL, and Web A media is read from its own blob.">مستندات وفيديو Web K تُبنى كروابط stream/ مع Range، صور Web K تُجلب من رابط blob الموجود أصلًا، ووسائط Web A تُقرأ من blob الخاص بها.</p>
+  </li>
+  <li class="step" data-reveal style="--delay:200ms">
+    <span class="step-num">3</span>
+    <h3 data-en="Downloads in your browser">تنزّل داخل متصفحك</h3>
+    <p data-en="Parts are fetched, merged and saved under the original filename via the file picker when available — or as a normal download — with a full progress panel.">تُجلب الأجزاء وتُدمج وتُحفظ بالاسم الأصلي عبر منتقي الملفات عند توفره، أو كتنزيل عادي، مع لوحة تقدّم كاملة.</p>
+  </li>
+</ol>
+  </div>
+</section>
+
+<section class="section compat" id="compat">
+  <div class="container">
+    <div class="section-head" data-reveal>
+  <span class="kicker kicker-blue" data-en="Compatibility">التوافق</span>
+  <h2><span data-en="Web K and Web A,">Web K و Web A،</span> <span class="grad-text" data-en="in detail.">بالتفصيل.</span></h2>
+  <p data-en="The extension works on both Telegram Web clients across their hostnames, with a different source path per media type on each client.">الإضافة تعمل على واجهتي تيليجرام ويب الأربعة نطاقاتها، مع مسار مختلف لكل نوع وسائط حسب الواجهة.</p>
+</div>
+    <div class="compat-grid">
+      <article class="compat-card compat-k" data-reveal>
+        <header class="compat-head">
+          <span class="compat-badge">Web K</span>
+          <div>
+            <h3 data-en="Classic Telegram Web">تيليجرام ويب الكلاسيكي</h3>
+            <div class="compat-hosts" dir="ltr"><code>web.telegram.org/k/</code><code>webk.telegram.org</code></div>
+          </div>
+        </header>
+        <ul class="compat-list">
+          <li><span class="compat-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-video"/></svg></span><div><strong data-en="Video and round notes">الفيديو والرسائل الدائرية</strong><small data-en="Ranged chunks from the stream/ route, original size and filename.">أجزاء Range عبر مسار stream/ مع الحجم والاسم الأصليين.</small></div></li>
+          <li><span class="compat-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-image"/></svg></span><div><strong data-en="Photos">الصور</strong><small data-en="Fetched straight from the in-page blob URL and saved as photo-&lt;id&gt;.jpg.">تُجلب مباشرة من رابط blob داخل الصفحة وتُحفظ باسم photo-&lt;id&gt;.jpg.</small></div></li>
+          <li><span class="compat-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-file"/></svg></span><div><strong data-en="Documents, audio and voice">المستندات والصوت والرسائل الصوتية</strong><small data-en="Ranged stream/ download with the original filename and MIME-correct extension.">تنزيل عبر stream/ مع Range بالاسم الأصلي وامتداد صحيح من نوع MIME.</small></div></li>
+          <li><span class="compat-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-panel"/></svg></span><div><strong data-en="Viewer and stories">العارض والقصص</strong><small data-en="An extra download button inside the media viewer toolbar.">زر تنزيل إضافي داخل شريط أدوات عارض الوسائط.</small></div></li>
+        </ul>
+      </article>
+
+      <article class="compat-card compat-a" data-reveal style="--delay:100ms">
+        <header class="compat-head">
+          <span class="compat-badge">Web A</span>
+          <div>
+            <h3 data-en="Telegram Web A">تيليجرام ويب A</h3>
+            <div class="compat-hosts" dir="ltr"><code>web.telegram.org/a/</code><code>webz.telegram.org</code></div>
+          </div>
+        </header>
+        <ul class="compat-list">
+          <li><span class="compat-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-video"/></svg></span><div><strong data-en="Video and round notes">الفيديو والرسائل الدائرية</strong><small data-en="Read from the page blob and downloaded in-browser as-is.">تُقرأ من blob الصفحة وتُنزّل داخل المتصفح كما هي.</small></div></li>
+          <li><span class="compat-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-image"/></svg></span><div><strong data-en="Photos">الصور</strong><small data-en="Blob fetch with a real filename and extension inferred from MIME.">جلب من blob مع اسم ملف حقيقي وامتداد مستنتج من نوع MIME.</small></div></li>
+          <li><span class="compat-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-file"/></svg></span><div><strong data-en="Documents, audio and voice">المستندات والصوت والرسائل الصوتية</strong><small data-en="Same blob path, with names and extensions preserved.">المسار نفسه عبر blob، مع الحفاظ على الأسماء والامتدادات.</small></div></li>
+          <li><span class="compat-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-panel"/></svg></span><div><strong data-en="Viewer buttons">أزرار العارض</strong><small data-en="An extra button in the Web A media viewer toolbar.">زر إضافي في شريط أدوات عارض الوسائط في Web A.</small></div></li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="req-strip" data-reveal>
+      <span class="req-item req-ok"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span>Chrome / Chromium 111+</span></span>
+      <span class="req-item req-ok"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span>Manifest V3</span></span>
+      <span class="req-item req-ok"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-en="Desktop only">حاسوب فقط</span></span>
+      <span class="req-item req-no"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x"/></svg><span data-en="Not Firefox">لا يعمل على Firefox</span></span>
+      <span class="req-item req-no"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x"/></svg><span data-en="Not Chrome for Android">لا يعمل على Chrome للأندرويد</span></span>
+    </div>
+  </div>
+</section>
+
+<section class="section privacy" id="privacy">
+  <div class="container">
+    <div class="section-head" data-reveal>
+  <span class="kicker kicker-pink" data-en="Privacy and safety">الخصوصية والأمان</span>
+  <h2><span data-en="Zero permissions,">بدون صلاحيات،</span> <span class="grad-text" data-en="fully transparent.">وبشفافية كاملة.</span></h2>
+  <p data-en="You can verify everything yourself: the manifest is short, there is no server of our own, and settings stay local.">يمكنك التحقق من كل شيء بنفسك: الـ manifest قصير، لا خادم خاص بالإضافة، والإعدادات محلية.</p>
+</div>
+    <div class="privacy-grid">
+      <article class="privacy-card privacy-code" data-reveal>
+        <div class="privacy-card-head">
+          <span class="privacy-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-shield"/></svg></span>
+          <div>
+            <h3 data-en="No permissions. Literally.">بدون صلاحيات. حرفيًا.</h3>
+            <p data-en="There is no permissions or host_permissions key in the manifest. The content script matches only Telegram Web hosts and runs in the page MAIN world at document_start.">لا يوجد مفتاح permissions ولا host_permissions في الـ manifest. سكربت المحتوى يطابق نطاقات تيليجرام ويب فقط ويعمل في MAIN world عند document_start.</p>
+          </div>
+        </div>
+        <pre class="code-block" dir="ltr"><code>{
+  "manifest_version": 3,
+  "minimum_chrome_version": "111",
+  "content_scripts": [{
+    "matches": [
+      "https://web.telegram.org/*",
+      "https://webk.telegram.org/*",
+      "https://webz.telegram.org/*"
+    ],
+    "run_at": "document_start",
+    "world": "MAIN"
+  }]
+}</code></pre>
+      </article>
+
+      <article class="privacy-card" data-reveal style="--delay:70ms">
+        <span class="privacy-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg></span>
+        <h3 data-en="No server, no tracking">لا خادم ولا تتبّع</h3>
+        <p data-en="The extension never contacts a server of its own. Requests go to Telegram's own servers exactly as the browser already does, and language and panel settings live in localStorage under tms-settings-v1.">الإضافة لا تتصل بأي خادم خاص بها إطلاقًا. الطلبات تذهب إلى خوادم تيليجرام نفسها كما يفعل المتصفح أصلًا، وإعدادات اللغة واللوحة محفوظة في localStorage تحت المفتاح tms-settings-v1.</p>
+      </article>
+
+      <article class="privacy-card" data-reveal style="--delay:140ms">
+        <span class="privacy-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg></span>
+        <h3 data-en="Your account stays untouched">حسابك كما هو</h3>
+        <p data-en="It does not read passwords, touch sessions, or change anything in your account. It only downloads media your signed-in account can already view.">لا تقرأ كلمات المرور ولا تلمس الجلسات ولا تغيّر شيئًا في حسابك. تنزّل فقط الوسائط التي يستطيع حسابك المسجّل مشاهدتها أصلًا.</p>
+      </article>
+
+      <article class="privacy-card" data-reveal style="--delay:210ms">
+        <span class="privacy-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-spark"/></svg></span>
+        <h3 data-en="Only four Telegram hosts">أربعة نطاقات تيليجرام فقط</h3>
+        <p data-en="The script is scoped to web.telegram.org, webk.telegram.org and webz.telegram.org. It does nothing on any other website.">السكربت مقيّد بنطاقات web.telegram.org و webk.telegram.org و webz.telegram.org فقط. لا يفعل شيئًا على أي موقع آخر.</p>
+      </article>
+    </div>
+
+    <aside class="honesty" data-reveal>
+  <div class="honesty-head">
+    <span class="honesty-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg></span>
+    <div>
+      <h3 data-en="Honesty check: what it does not do">بصراحة: ما لا تفعله الإضافة</h3>
+      <p data-en="It is a downloader for content you can already view — not an access bypass.">إنها أداة تنزيل لما تستطيع مشاهدته أصلًا — وليست أداة تجاوز صلاحيات.</p>
+    </div>
+  </div>
+  <ul class="honesty-list">
+    <li class="good">
+      <span class="mark"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg></span>
+      <span data-en="Downloads what your signed-in account can already view, including channels where Telegram's own save button is disabled.">تنزّل ما يستطيع حسابك المسجّل مشاهدته، بما فيه القنوات التي يكون فيها زر الحفظ في تيليجرام معطّلًا.</span>
+    </li>
+    <li class="bad">
+      <span class="mark"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></span>
+      <span data-en="Does not bypass memberships, paywalls or private content, and never tampers with your account.">لا تتجاوز اشتراكات أو جدران دفع أو محتوى خاصًا، ولا تتلاعب بحسابك.</span>
+    </li>
+    <li class="neutral">
+      <span class="mark"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg></span>
+      <span data-en="If the server refuses a file (403/404) or its file reference expires, reopen the chat and try again.">إذا رفض الخادم ملفًا (403/404) أو انتهت صلاحية مرجع الملف، أعد فتح المحادثة وحاول مرة أخرى.</span>
+    </li>
+  </ul>
+</aside>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-cta" data-reveal>
+      <div class="footer-cta-glow" aria-hidden="true"></div>
+      <div class="cta-pills" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <div class="footer-cta-text">
+        <h2>
+          <span data-en="Ready to save your first video?">جاهز تنزّل أول فيديو؟</span>
+          <span class="grad-text" data-en="Grab the ready extension.">حمّل الإضافة الجاهزة.</span>
+        </h2>
+        <p data-en="Download the ready ZIP, unzip it, then add the folder from chrome://extensions with Developer mode and Load unpacked. Under a minute.">نزّل ملف ZIP الجاهز، فك الضغط، ثم أضف المجلد من صفحة الإضافات عبر «وضع المطور» و«Load unpacked». أقل من دقيقة.</p>
+      </div>
+      <div class="footer-cta-actions">
+        <a class="btn btn-primary btn-lg" href="https://github.com/Aetherdz/telegram-media-saver/releases/latest/download/telegram-media-saver-v1.0.0.zip">
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
+          <span data-en="Download v1.0.0 (ZIP)">تحميل الإصدار v1.0.0 (ZIP)</span>
+        </a>
+        <a class="btn btn-glass btn-lg" href="install.html">
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-terminal"/></svg>
+          <span data-en="Installation guide">دليل التثبيت</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Telegram Media Saver">
+          <span class="brand-mark-wrap"><img class="brand-mark" src="assets/icon128.png" width="42" height="42" alt="" loading="lazy"></span>
+          <span class="brand-text">
+            <strong>Telegram Media Saver</strong>
+            <small data-en="In-browser Telegram Web downloader">تنزيل وسائط تيليجرام داخل المتصفح</small>
+          </span>
+        </a>
+        <p data-en="A Chrome extension that downloads Telegram Web K and Web A media in-browser, including channels where saving is restricted.">إضافة Chrome تنزّل وسائط Telegram Web K و Web A داخل المتصفح، بما فيها القنوات التي يكون فيها الحفظ مقيّدًا.</p>
+        <span class="palette-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+
+      <nav class="footer-col" aria-label="روابط الصفحات" data-en-aria-label="Site pages">
+        <h3 data-en="Pages">الصفحات</h3>
+        <a href="index.html" data-en="Home">الرئيسية</a>
+        <a href="examples.html" data-en="Examples">الأمثلة</a>
+        <a href="features.html" data-en="Features">المزايا</a>
+        <a href="install.html" data-en="Install">التثبيت</a>
+        <a href="faq.html" data-en="FAQ">الأسئلة الشائعة</a>
+      </nav>
+
+      <nav class="footer-col" aria-label="روابط المشروع" data-en-aria-label="Project links">
+        <h3 data-en="Project">المشروع</h3>
+        <a href="https://github.com/Aetherdz/telegram-media-saver" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/Aetherdz/telegram-media-saver/releases" target="_blank" rel="noopener" data-en="Releases">الإصدارات</a>
+        <a href="https://github.com/Aetherdz/telegram-media-saver/issues" target="_blank" rel="noopener" data-en="Issues">المشكلات</a>
+        <a href="https://github.com/Aetherdz/telegram-media-saver/blob/main/LICENSE" target="_blank" rel="noopener" data-en="License (GPL-3.0)">الترخيص (GPL-3.0)</a>
+      </nav>
+
+      <div class="footer-col">
+        <h3 data-en="Credits">الفضل</h3>
+        <p class="footer-credit" data-en="Download engine and UI baseline adapted from Neet-Nestor/Telegram-Media-Downloader (GPL-3.0), with substantial changes for an installable MV3 extension.">محرك التنزيل والواجهة الأساسية مقتبسان من Neet-Nestor/Telegram-Media-Downloader (GPL-3.0)، مع تعديلات كبيرة لتصبح إضافة MV3 قابلة للتثبيت.</p>
+        <a class="subtle-link" href="https://github.com/Neet-Nestor/Telegram-Media-Downloader" target="_blank" rel="noopener">
+          <span>Neet-Nestor/Telegram-Media-Downloader</span>
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-external"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© <span id="year">2026</span> Telegram Media Saver</span>
+      <span data-en="Licensed under GPL-3.0-or-later">مرخّص تحت GPL-3.0-or-later</span>
+      <span data-en="Not affiliated with Telegram">غير مرتبط بتيليجرام</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
