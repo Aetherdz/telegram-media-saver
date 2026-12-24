@@ -1,0 +1,476 @@
+# Telegram Media Saver — Full Documentation
+
+> Canonical source: https://tdl.aether-dz.cv/ · Repository: https://github.com/Aetherdz/telegram-media-saver
+
+This document is a plain-Markdown, AI-readable rendering of the Telegram Media Saver website (https://tdl.aether-dz.cv/). It covers every page: Home, Examples, Features, Install, FAQ and By link. The website itself is Arabic-first with a complete English version; the extension UI is available in Arabic (RTL) and English. Section headings below name the source page URL so answers can be cited accurately.
+
+Document version corresponds to extension **v1.0.2**.
+
+---
+
+## Overview
+
+Source: https://tdl.aether-dz.cv/
+
+**Telegram Media Saver** is a free, open-source, Manifest V3 browser extension that adds a real download button to Telegram Web media in **Telegram Web K and Web A** — videos, round videos, photos, albums, documents and voice notes — including channels where Telegram's own save button is hidden or disabled.
+
+- A real download button appears directly on videos, photos, albums, documents and voice notes across Telegram Web K and Web A, including channels where saving is restricted.
+- Everything runs in the browser, with **zero extra permissions** and no server of its own.
+- Files are fetched in **4 MB Range chunks** with live progress, speed and ETA, then saved under the original filename.
+- Public `t.me` links can be downloaded without installing anything through the **web downloader** at https://tdl.aether-dz.cv/downloader.html.
+- Free, open source, no ads, no accounts, no telemetry.
+- Independent project; **not affiliated with, sponsored by or endorsed by Telegram**.
+
+Homepage headline: "Download Telegram media, even in restricted channels."
+
+Homepage statistics:
+
+| Stat | Meaning |
+|---|---|
+| 0 | permissions requested in the manifest |
+| 4 MB | per ranged request chunk |
+| 20 | tasks kept in the download panel |
+| 2 | web clients supported: Web K + Web A |
+
+Homepage quick install path (5 steps): download the ZIP, unzip the folder, open `chrome://extensions`, turn on Developer mode and choose **Load unpacked**, open Telegram Web.
+
+Homepage primary download: `telegram-media-saver-v1.0.2.zip` (v1.0.2, ZIP).
+
+---
+
+## Key facts
+
+- **Name:** Telegram Media Saver
+- **Version:** 1.0.2
+- **License:** GPL-3.0-or-later
+- **Price:** Free — no ads, no trial, no account, no telemetry
+- **Manifest:** Manifest V3, `minimum_chrome_version: "111"`; Firefox package built with `strict_min_version: "128.0"`
+- **Permissions:** none — no `permissions` or `host_permissions` key in `manifest.json`
+- **Browsers (desktop only):** Chrome, Chromium, Edge, Brave and Opera 111+ (Chromium package); Firefox 128+ (separate Firefox package loaded from `about:debugging`)
+- **Not supported:** Chrome for Android, Safari and other mobile browsers
+- **Telegram Web clients:** Web K (`web.telegram.org/k/`, `webk.telegram.org`) and Web A (`web.telegram.org/a/`, `webz.telegram.org`)
+- **Script scope:** only `https://web.telegram.org/*`, `https://webk.telegram.org/*`, `https://webz.telegram.org/*`; it does nothing on any other website
+- **Download chunk size:** 4 MB, sequential HTTP Range requests
+- **Download panel:** up to 20 tasks, with progress, speed, size, ETA, cancel and retry
+- **Settings storage:** `localStorage` under key `tms-settings-v1`
+- **No server, no analytics, no tracking**
+- **Does not bypass restrictions:** downloads only media the signed-in account can already view
+- **Web downloader for public links:** public `t.me` post and channel links only; no sign-in, no extension needed; private links (`t.me/c/…`), private channels and restricted content are not supported
+- **Not affiliated with Telegram**
+
+---
+
+## Features
+
+Source: https://tdl.aether-dz.cv/features.html and https://tdl.aether-dz.cv/
+
+The site describes eight core features:
+
+1. **A button on every media item** — videos, round notes (round videos), photos, albums, documents and voice messages; the button appears directly on the media in both Web K and Web A.
+2. **Chunked 4 MB downloads** — sequential Range requests with progress, speed and ETA, merged into one clean file.
+3. **Cancel and retry** — stop any download at any moment and retry in one tap; the panel keeps the last 20 tasks.
+4. **Correct names and extensions** — keeps the original filename and infers the extension from MIME, with careful handling of opaque responses.
+5. **Viewer and stories buttons** — an extra download button in the Telegram media viewer toolbar on Web K and Web A, and support for stories too.
+6. **Arabic / English with RTL** — detects the browser language automatically and switches the whole UI, with a fully RTL panel and a saved preference.
+7. **Zero permissions, zero servers** — no permissions in the manifest and no server of its own: a MAIN-world script at `document_start`, with settings kept in `localStorage` only.
+8. **Web K and Web A** — ranged `stream/` for Web K video, audio and documents, blob fetches for Web K photos, and blob media on Web A — all covered.
+
+Additional behavior described on the site:
+
+- **Highest-quality real file:** for every video the extension reads the real file list (`alt_documents`) and picks the highest resolution, then the largest file — not Telegram's preview. A story downloads the actual video, never its cover image.
+- **Floating downloads panel:** up to 20 tasks with live progress, size, cancel and retry, plus inline settings that stay saved in `localStorage`.
+- **Toolbar popup options:** click the toolbar icon for connection status, toggles for media, viewer and document buttons, language, and a shortcut to the open downloads panel — no extra permissions.
+- **Arabic and English UI** — detects the browser language automatically, switches the whole extension UI, and supports a manual choice of Arabic, English or Auto from the downloads panel gear button. Arabic uses an RTL layout.
+
+---
+
+## How it works
+
+Source: https://tdl.aether-dz.cv/features.html (section "How it works — Three steps under the hood") and https://github.com/Aetherdz/telegram-media-saver (README)
+
+Three steps:
+
+1. **Watches new media** — the content script runs in the page's MAIN world from `document_start` and matches videos, photos, documents and audio with their message objects.
+2. **Resolves the right source** — Web K documents and video become ranged `stream/` URLs; Web K photos are fetched from their existing `blob:` URL; Web A media is read from its own blob.
+3. **Downloads in the browser** — parts are fetched, merged and saved under the original filename via the file picker when available, or as a normal download, with a full progress panel.
+
+Implementation details from the repository README:
+
+- `src/content.js` is injected into the page's `MAIN` world at `document_start`, scoped to `web.telegram.org`, `webk.telegram.org` and `webz.telegram.org`, so it can use the page's own `fetch` and media sources without asking for a single permission.
+- Web K video, audio and documents resolve to ranged `stream/` URLs; Web K photos are fetched from the `blob:` URL the client has already loaded; Web A media is read from its own blob.
+- For video, the highest-quality real file is picked from `alt_documents`; a story downloads the actual video, not its cover.
+- `src/core.js` requests the file sequentially in 4 MB chunks, tracks progress, speed and ETA, and merges them into one file under the original filename and MIME-correct extension. Cancel and retry any task from the panel.
+- When the browser offers `showSaveFilePicker`, you pick where the file goes (images excepted); otherwise it lands in your normal downloads folder. Media goes from Telegram's servers straight to disk — never through a server of the project.
+- `src/bridge.js` is an ISOLATED-world bridge that forwards toolbar-popup messages into the page-world script; language, toggles and panel state live in `localStorage` under `tms-settings-v1`.
+
+---
+
+## Compatibility: Web K and Web A
+
+Source: https://tdl.aether-dz.cv/features.html (section "Compatibility — Web K and Web A, in detail")
+
+The extension works on both Telegram Web clients across their hostnames, with a different source path per media type on each client.
+
+### Web K — classic Telegram Web (`web.telegram.org/k/`, `webk.telegram.org`)
+
+| Media | How it is downloaded |
+|---|---|
+| Video and round notes | Ranged chunks from the `stream/` route, original size and filename |
+| Photos | Fetched straight from the in-page blob URL and saved as `photo-<id>.jpg` |
+| Documents, audio and voice | Ranged `stream/` download with the original filename and MIME-correct extension |
+| Viewer and stories | An extra download button inside the media viewer toolbar (and support for stories) |
+
+### Web A — Telegram Web A (`web.telegram.org/a/`, `webz.telegram.org`)
+
+| Media | How it is downloaded |
+|---|---|
+| Video and round notes | Read from the page blob and downloaded in-browser as-is |
+| Photos | Blob fetch with a real filename and extension inferred from MIME |
+| Documents, audio and voice | Same blob path, with names and extensions preserved |
+| Viewer | An extra button in the Web A media viewer toolbar |
+
+### Supported browsers
+
+| Package | Browsers | Notes |
+|---|---|---|
+| Chromium package — `telegram-media-saver-v1.0.2.zip` | Chrome, Chromium, Edge, Brave, Opera 111+ | One package for every Chromium desktop browser (`minimum_chrome_version: "111"`) |
+| Firefox package — `telegram-media-saver-firefox-v1.0.2.zip` | Firefox 128+ (desktop) | Separate package using `browser_specific_settings.gecko` (`strict_min_version: "128.0"`), loaded from `about:debugging` |
+
+**Desktop only:** not built for Chrome for Android, Safari or other mobile browsers — the extension needs the desktop Telegram Web page.
+
+---
+
+## Privacy, permissions and safety
+
+Source: https://tdl.aether-dz.cv/features.html (section "Privacy and safety — Zero permissions, fully transparent") and https://tdl.aether-dz.cv/faq.html
+
+- **No permissions. Literally.** There is no `permissions` or `host_permissions` key in the manifest. The content script matches only Telegram Web hosts and runs in the page `MAIN` world at `document_start`.
+- **No server, no tracking.** The extension never contacts a server of its own. Requests go to Telegram's own servers exactly as the browser already does, and language and panel settings live in `localStorage` under `tms-settings-v1`.
+- **Your account stays untouched.** It does not read passwords, touch sessions, or change anything in your account. It only downloads media your signed-in account can already view.
+- **Only Telegram hosts.** The script is scoped to `web.telegram.org`, `webk.telegram.org` and `webz.telegram.org`. It does nothing on any other website.
+- **No ads, no trial, no account, no telemetry.**
+
+Manifest excerpt shown on the features page:
+
+```json
+{
+  "manifest_version": 3,
+  "minimum_chrome_version": "111",
+  "content_scripts": [{
+    "matches": [
+      "https://web.telegram.org/*",
+      "https://webk.telegram.org/*",
+      "https://webz.telegram.org/*"
+    ],
+    "run_at": "document_start",
+    "world": "MAIN"
+  }]
+}
+```
+
+Note: the shipped manifest also loads `src/bridge.js` in the default (isolated) world at `document_start` and defines an action popup; there is still no `permissions` or `host_permissions` key.
+
+### Honesty check: what it does not do
+
+- Downloads what your signed-in account can already view, including channels where Telegram's own save button is disabled.
+- Does **not** bypass memberships, paywalls or private content, and never tampers with your account.
+- If the server refuses a file (403/404) or its file reference expires, reopen the chat and try again.
+
+---
+
+## Install
+
+Source: https://tdl.aether-dz.cv/install.html
+
+Installation is manual and local — the extension is **not** on the Chrome Web Store or any add-on store. Updates are manual.
+
+### Five steps
+
+1. **Download the ready release ZIP** — one ZIP with `manifest.json`, source, icons, popup and license:
+   - Chromium: `telegram-media-saver-v1.0.2.zip` — https://github.com/Aetherdz/telegram-media-saver/releases/latest/download/telegram-media-saver-v1.0.2.zip
+   - Firefox 128+: `telegram-media-saver-firefox-v1.0.2.zip` — https://github.com/Aetherdz/telegram-media-saver/releases/latest/download/telegram-media-saver-firefox-v1.0.2.zip
+2. **Unzip it** — extract the folder somewhere permanent that you will not delete later.
+3. **Open the extensions page** — type `chrome://extensions` and turn on **Developer mode**.
+4. **Choose Load unpacked** — click **Load unpacked** and select the extracted folder that contains `manifest.json`.
+5. **Open Telegram Web** — sign in at `web.telegram.org/k/` or `web.telegram.org/a/`; the buttons appear on media right away.
+
+For Firefox 128+: unzip, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and pick `manifest.json` inside the folder. The README notes that for a permanent Firefox install you can use Firefox Developer Edition or ESR.
+
+Other extensions pages: `edge://extensions`, `opera://extensions`.
+
+### What is inside the ZIP
+
+```text
+telegram-media-saver/
+├── manifest.json
+├── src/
+│   ├── core.js
+│   └── content.js
+├── icons/
+│   ├── icon16.png
+│   ├── icon32.png
+│   ├── icon48.png
+│   └── icon128.png
+├── LICENSE
+└── README.md
+```
+
+(Per the install page's file tree; the full repository also includes `src/bridge.js`, `popup/`, `docs/`, `scripts/` and `tests/`.)
+
+### Build from source instead
+
+```bash
+git clone https://github.com/Aetherdz/telegram-media-saver.git
+cd telegram-media-saver
+npm install
+npm run build
+```
+
+Then choose the generated `dist/` folder from **Load unpacked** (or `dist-firefox/` for Firefox via `about:debugging`). Run tests with `npm test`. README notes Node.js 22 or newer; for the browser tests a Chromium binary is located automatically, or point `CHROME_PATH` at a Chrome/Chromium executable. Other scripts: `npm run check`, `npm run test:unit`, `npm run test:browser`, `npm run icons`, `npm run bench:links`.
+
+### After installing: your first download in three moves
+
+1. **Open Telegram Web** — sign in at `web.telegram.org/k/` or `web.telegram.org/a/` and open any chat or channel that has media.
+2. **Press the download button** — it sits on top of videos, on every album photo, and at the edge of document and audio rows.
+3. **Follow the downloads panel** — the panel appears in the corner with progress, speed, size, cancel and retry, and keeps the last 20 tasks.
+
+### Updates (manual)
+
+1. Download the new ZIP from the releases page.
+2. Extract it over the same folder, replacing the old files.
+3. Open `chrome://extensions` and press the reload button on the extension.
+4. Reload Telegram Web (per the FAQ).
+
+Keep the extracted folder: Chrome loads the extension directly from the extracted folder in Developer mode, so deleting or moving it stops the extension from working.
+
+---
+
+## Troubleshooting
+
+Source: https://tdl.aether-dz.cv/install.html (section "Troubleshooting") and https://tdl.aether-dz.cv/examples.html (section "Quick tips")
+
+| Problem | Fix |
+|---|---|
+| **The button does not appear on media** | Make sure you are on `web.telegram.org/k/` or `/a/`, then reload the page after installing or updating the extension. Reopen the chat if it was already open. |
+| **The download fails with 403 or 404** | A file reference (`file_reference`) expires after a while. Reopen the chat to refresh it, then press retry in the panel. |
+| **The download stalls or slows down** | Press cancel then retry from the panel. Also check your connection and that a firewall is not blocking Range requests. |
+| **The interface language is wrong** | Open the downloads panel, press the settings gear button and choose Arabic, English or Auto. The choice is saved in `localStorage`. |
+| **Button not showing on non-media messages** | Polls, locations, contact cards and other non-media messages do not get a button. It is a media downloader, not a page saver. |
+| **Button appears only after loading** | The button appears only once the media data is actually loaded in the page and its source can be resolved. Give a slow chat a second. |
+
+---
+
+## Examples and saved filenames
+
+Source: https://tdl.aether-dz.cv/examples.html and https://tdl.aether-dz.cv/
+
+The examples page includes an interactive demo (clearly labeled **Interactive demo · simulated**), annotated screenshots, a card for each media type, and quick tips. The chat interface shown in the screenshots is an illustrative demo page, not a capture of Telegram itself.
+
+### Where the button is and how each media type is saved
+
+| Media type | Where the button sits | How it downloads | Example saved filename |
+|---|---|---|---|
+| **Videos and round videos** | Directly on top of the video or the round note | Ranged chunks from the `stream/` route on Web K, and from the page blob on Web A | `Product Teaser 2026.mp4` |
+| **Photos** | On each photo in the chat, and inside the viewer | Web K: fetched straight from the blob URL. Web A: read from the page blob | `photo-9402.jpg` |
+| **Albums** | A separate button on every photo inside the album | Each photo is downloaded and saved on its own | `photo-9402.jpg` · `photo-9403.jpg` · `photo-9404.jpg` |
+| **Documents** | At the edge of the document row | Ranged `stream/` download that keeps the original filename and extension | `Brand-Guidelines-2026.pdf` |
+| **Audio and voice notes** | At the edge of the row or over the player | Ranged `stream/` or blob, with the extension inferred from the MIME type (e.g. OGG from `audio/ogg`) | `Voice Note.ogg` |
+| **Viewer and stories** | An extra button in the media viewer toolbar and in Telegram stories | Uses the same source as the media already open in front of you | `Product Teaser 2026.mp4` |
+
+Naming rule: the original filename is kept whenever Telegram provides it; otherwise a name is derived from the media id or type, such as `photo-<id>.jpg`. The example names above are illustrative.
+
+### What the screenshots show
+
+- Web K (English and Arabic/RTL): buttons on the video, every album photo, the PDF and the voice note, with the floating downloads panel. In Arabic the interface switches to RTL automatically: the panel title becomes "التنزيلات", buttons sit on the right edge with `dir=auto` text, and task names/status lines stay readable.
+- Viewer: an extra download button first in the toolbar; the same engine downloads the open media under its original filename (e.g. 1080p original quality for video; stories save the real video, not the cover).
+- Toolbar popup: connection status, three button toggles (media, viewer, document), language switch, and a shortcut to the downloads panel, in English and Arabic (RTL), with zero extra permissions.
+
+---
+
+## By link — public-link web downloader
+
+Source: https://tdl.aether-dz.cv/downloader.html
+
+The website hosts a **web tool · no install** at https://tdl.aether-dz.cv/downloader.html. Paste a public Telegram link and get the media. It requires JavaScript to fetch the public preview.
+
+- Public post link (`t.me/channel/post`) or public channel link (`t.me/channel` or `t.me/s/channel`) is enough.
+- The tool reads what Telegram's own web preview already shows and downloads the available videos and photos straight from Telegram's CDN to the browser.
+- **No sign-in** and **no extension needed** for this page.
+- Supports public content only.
+
+### How it works (three steps)
+
+1. **Paste the link** — copy a public `t.me` post link or channel link from Telegram's share menu and paste it into the field. Example links offered by the page: `t.me/telegram/441` (video post), `t.me/telegram/452` (photo post), `t.me/telegram` (public channel).
+2. **Read the public preview** — a small Vercel function (`docs/api/resolve.js`) opens Telegram's public embed page and extracts only the media URLs that the preview already exposes — no account and no permissions.
+3. **Your browser downloads it** — the file goes straight from Telegram's CDN to the browser and is saved with the right name. Media files never pass through the tool's server.
+
+### Supported
+
+- Public posts: video, photos, albums and any media the public preview exposes.
+- Recent posts of public channels (`t.me/s/…`).
+- The highest quality that the public preview link itself provides.
+
+### Not supported
+
+- Private channels, private groups and `t.me/c/…` links — the website cannot read them because they need an account. The extension downloads them inside Telegram Web while you are signed in.
+- Protected, restricted or deleted content, or anything the public preview does not show.
+- Voice notes and documents when the preview exposes no direct file link for them.
+
+### For private links
+
+1. Install the extension.
+2. Open the message in Telegram Web while signed in.
+3. Press the download button the extension adds to the media.
+
+The page notes that other web downloaders behave the same way: no website can open a private link without your account, which is why private channels need a browser extension. Use the tool for public content you have the right to download, and respect authors' rights.
+
+---
+
+## Benchmarks (local headless-Chromium measurement)
+
+Source data: [`benchmarks/public-links.json`](https://github.com/Aetherdz/telegram-media-saver/blob/main/benchmarks/public-links.json) · Script: [`scripts/bench-public-links.mjs`](https://github.com/Aetherdz/telegram-media-saver/blob/main/scripts/bench-public-links.mjs) (run with `npm run bench:links`) · Data generated: 2026-12-24T19:05:27.470Z
+
+### What was measured
+
+The script compares two ways a browser with no Telegram account can get a public post's video, both measured **from browser navigation start until 100% of the MP4 bytes have been received by the browser** (CDP `Network.dataReceived`):
+
+1. **Telegram Media Saver web downloader ("ours")** — https://tdl.aether-dz.cv/downloader.html: submit the post link (`Fetch media`), press `Download`.
+2. **Telegram's own public embed player ("telegram")** — `https://t.me/<channel>/<post>?embed=1&mode=tme`, played muted.
+
+Method details from the JSON: Chromium (Playwright) headless, fresh context per run, cache disabled; 3 rounds; alternating order between flows each round; machine linux 6.18.66+ x64, Node v26.15.0.
+
+Recorded caveat: Telegram's embed player streams the video while playing; the web downloader fetches the complete file in one pass.
+
+### Results — median time to 100% of MP4 bytes
+
+| Public post | Label | MP4 size (bytes) | Web downloader median | Telegram public embed median | Web downloader resolve median |
+|---|---|---:|---:|---:|---:|
+| https://t.me/telegram/425 | Telegram News | 10,093,975 | 3,000 ms | 4,393 ms | 985 ms |
+| https://t.me/durov/568 | Pavel Durov | 11,784,374 | 1,541 ms | 12,243 ms | 973 ms |
+| https://t.me/BNONews/4068 | BNO News | 13,098,911 | 1,618 ms | 26,279 ms | 943 ms |
+
+- "Web downloader median" is the median of the `oursMs` values (navigation start → 100% of MP4 bytes received) across the 3 recorded rounds per flow; "Telegram public embed median" is the median `telegramMs`; "resolve median" is `oursResolveMs` (navigation start → the downloader's result list ready).
+- These are **local headless-Chromium measurements on one machine at one point in time**, not a universal guarantee; real-world results depend on network, region and Telegram's servers.
+- The benchmark does **not** measure the speed of the Telegram app (desktop or mobile); it compares the web downloader against Telegram's public embed player in a browser without a Telegram account.
+- The benchmark covers only the 3 public posts listed above.
+
+---
+
+## FAQ
+
+Source: https://tdl.aether-dz.cv/faq.html and https://tdl.aether-dz.cv/ (top four questions)
+
+### What exactly is Telegram Media Saver?
+
+A Chrome extension built on Manifest V3 that adds visible download buttons to Telegram Web media in Web K and Web A — video, photos, albums, documents and voice notes — and downloads them in your browser. It is a personal open-source extension, not an official Telegram product.
+
+### Is it on the Chrome Web Store?
+
+No. It is a personal open-source extension installed manually through **Load unpacked** after enabling Developer mode, or you can build it yourself from the source on GitHub.
+
+### Does it bypass restrictions or memberships?
+
+No. It only downloads content your signed-in account can already view — including media in channels where Telegram's own save button is disabled. It never bypasses paywalls or private channels you do not have access to.
+
+### Does it really download media in restricted channels?
+
+Yes, as long as you can view the media in the channel with your account. The extension adds its own button over the media and downloads it through the page's own interfaces, even when Telegram's official save button is hidden or disabled.
+
+### How are Web K photos downloaded without stream?
+
+Web K photos are already loaded as in-page blob URLs, so the extension fetches those directly and saves them as `photo-<id>.jpg`. Video, audio and documents use the ranged `stream/` route instead.
+
+### What happens when I press the download button?
+
+The media is fetched in 4 MB Range chunks while the panel shows progress, speed and ETA, then the chunks are merged and saved under the original filename. When the browser file picker is available you can choose where to save; otherwise it is saved as a normal download.
+
+### Why does a download sometimes fail?
+
+If the server refuses the request, a `file_reference` expires, or Telegram changes its interface, the panel shows a clear error with a retry button. Reopen the chat or refresh the page, then try again.
+
+### Does the extension collect any data?
+
+There is no server, analytics or tracking. Requests go to Telegram's own servers just as the browser already does, and language and panel settings live in `localStorage` only.
+
+### Does it work on Firefox, Brave or Opera?
+
+Yes, on desktop: the Chromium package (`telegram-media-saver-v1.0.2.zip`) works in Chrome, Chromium, Edge, Brave and Opera 111+, and a separate Firefox package (`telegram-media-saver-firefox-v1.0.2.zip`) supports Firefox 128+ via `about:debugging`. It is not built for Chrome for Android or Safari.
+
+### How do I change the extension language?
+
+It follows your browser language automatically. To change it manually, open the download panel, press the gear button, and choose Arabic, English or Auto.
+
+### How do I update the extension?
+
+Download the new ZIP from the releases page, extract it over the same folder, press the reload button on the extension in `chrome://extensions`, and reload Telegram Web.
+
+### Is it for personal use, and what is its license?
+
+Yes. It is a personal extension licensed GPL-3.0-or-later. Use it with content you are entitled to download.
+
+### Still have a question?
+
+Open an issue on GitHub or read the source yourself — the whole extension is open files with nothing hidden.
+
+---
+
+## Limitations and what the extension does not do
+
+- **Desktop only:** no Chrome for Android, no Safari, no other mobile browsers; the extension needs the desktop Telegram Web page.
+- **No restriction bypass:** it never bypasses paywalls, memberships or private content; it only downloads media the signed-in account can already view.
+- **No account tampering:** it does not read passwords, touch sessions or change anything in the account.
+- **Media messages only:** polls, locations, contact cards and other non-media messages do not get a button.
+- **Not on any add-on store:** manual install and manual updates in Developer mode (temporary add-on on Firefox; permanent install via Firefox Developer Edition or ESR per README).
+- **Expired file references:** if the server answers 403/404 or the `file_reference` expires, reopen the chat and retry.
+- **Web downloader is public-only:** no private links (`t.me/c/…`), no private channels/groups, no protected, restricted or deleted content, no voice notes/documents when the public preview exposes no direct file link; it fetches only the quality the public preview link provides.
+- **Benchmarks are local:** the headless-Chromium comparison is not a universal speed guarantee and does not measure the Telegram app.
+- **Not affiliated with Telegram:** independent project; all names are trademarks of their respective owners. Use it only for content you have the right to download.
+
+---
+
+## License and attribution
+
+- **License:** GPL-3.0-or-later — https://github.com/Aetherdz/telegram-media-saver/blob/main/LICENSE
+- The download engine and UI baseline are adapted from [Neet-Nestor/Telegram-Media-Downloader](https://github.com/Neet-Nestor/Telegram-Media-Downloader) v2.0.1 (GPL-3.0), with modifications for an installable MV3 extension: Web K/Web A media resolution, capped Range streaming, photo `blob:` handling, viewer integration, Arabic localization/RTL, settings, and download panel.
+- **Contributing:** bug reports, ideas and pull requests are welcome via https://github.com/Aetherdz/telegram-media-saver/issues. CI runs `npm run check`, `npm run build`, and the unit, API, website and real-Chromium Playwright tests.
+- Site footer: © 2026 Telegram Media Saver · Licensed under GPL-3.0-or-later · Not affiliated with Telegram.
+
+---
+
+## Repository layout (from README)
+
+```text
+src/core.js                     download engine (UMD): tasks, Range requests, filenames, i18n, settings
+src/content.js                  MAIN-world content script: buttons, media detection, panel, viewer, popup requests
+src/bridge.js                   ISOLATED-world bridge: forwards popup messages into the page world
+popup/                          toolbar popup (HTML/CSS/JS with local fonts)
+manifest.json                   MV3 manifest — no permissions, world: "MAIN", document_start
+scripts/build.mjs               builds dist/ (Chromium) and dist-firefox/ (Firefox 128+)
+scripts/bench-public-links.mjs  measures public-link fetch times for the comparison chart
+docs/                           the website (tdl.aether-dz.cv) + the Vercel link resolver in docs/api/resolve.js
+tests/                          63 tests: unit, API, site and real-Chromium Playwright tests
+benchmarks/public-links.json    recorded benchmark data behind the numbers in this document
+```
+
+Build and test commands: `npm install`, `npm run build`, `npm test` (build + 63 tests), plus `npm run check`, `npm run test:unit`, `npm run test:browser`, `npm run icons`, `npm run bench:links`. Requires Node.js 22 or newer.
+
+---
+
+## Canonical URLs
+
+- Home: https://tdl.aether-dz.cv/
+- Examples: https://tdl.aether-dz.cv/examples.html
+- Features: https://tdl.aether-dz.cv/features.html
+- Install: https://tdl.aether-dz.cv/install.html
+- FAQ: https://tdl.aether-dz.cv/faq.html
+- By link (web downloader): https://tdl.aether-dz.cv/downloader.html
+- AI documentation index: https://tdl.aether-dz.cv/llms.txt
+- Full documentation: https://tdl.aether-dz.cv/llms-full.txt
+- GitHub repository: https://github.com/Aetherdz/telegram-media-saver
+- Releases: https://github.com/Aetherdz/telegram-media-saver/releases
+- Issues: https://github.com/Aetherdz/telegram-media-saver/issues
+- License: https://github.com/Aetherdz/telegram-media-saver/blob/main/LICENSE
+
+## ملخص بالعربية
+
+تيليجرام ميديا سيڤر (Telegram Media Saver) إضافة متصفح مفتوحة المصدر بنظام Manifest V3 (الإصدار 1.0.2، ترخيص GPL-3.0-or-later) تضيف زر تنزيل حقيقيًا على وسائط Telegram Web K و Web A — الفيديو والرسائل الدائرية والصور والألبومات والمستندات والرسائل الصوتية — بما فيها القنوات التي يكون فيها الحفظ مقيّدًا. تنزّل الملفات داخل المتصفح بأجزاء Range بحجم 4 MB مع التقدّم والسرعة والوقت المتبقي والإلغاء وإعادة المحاولة، وتحتفظ لوحة التنزيلات بآخر 20 مهمة. لا يوجد مفتاح `permissions` في الـ manifest، ولا خادم خاص بالإضافة، ولا تحليلات ولا تتبّع، والإعدادات محفوظة في `localStorage` فقط. تعمل على الحاسوب فقط: حزمة Chromium واحدة لـ Chrome وChromium وEdge وBrave وOpera 111+، وحزمة منفصلة لـ Firefox 128+، وليست لـ Chrome for Android أو Safari. لا تتجاوز الإضافة أي قيود حساب أو عضوية؛ تنزّل فقط ما يستطيع حسابك المسجّل مشاهدته أصلًا. أداة «تحميل برابط» تدعم الروابط العامة فقط (`t.me/channel/post` و`t.me/channel` و`t.me/s/channel`) بدون تسجيل دخول، أما الروابط الخاصة (`t.me/c/…`) والقنوات الخاصة والمحتوى المقيّد فتحتاج إلى الإضافة وأنت مسجّل الدخول. المشروع غير تابع لتيليجرام.

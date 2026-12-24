@@ -1,0 +1,47 @@
+# Telegram Media Saver
+
+> Telegram Media Saver is a free, open-source Manifest V3 browser extension (v1.0.2, GPL-3.0-or-later) that adds real download buttons to Telegram Web K and Web A media — videos, round videos, photos, albums, documents and voice notes — including channels where Telegram's own save button is hidden or disabled. It downloads files in 4 MB Range chunks directly in the browser, with zero permissions and no server of its own, and only for media your signed-in account can already view. The same website hosts a public-link web downloader for public `t.me` posts and channels (no install, no sign-in), and the site is bilingual Arabic/English.
+
+## Key facts
+
+- **Name:** Telegram Media Saver
+- **Version:** 1.0.2
+- **License:** GPL-3.0-or-later
+- **Price:** Free — no ads, no trial, no account, no telemetry
+- **Platform:** Manifest V3 browser extension (Chromium `minimum_chrome_version: "111"`, Firefox `strict_min_version: "128.0"`)
+- **Permissions:** Zero — there is no `permissions` or `host_permissions` key in the manifest
+- **Browsers (desktop only):** Chrome, Chromium, Edge, Brave and Opera 111+ (one Chromium package); Firefox 128+ (separate package via `about:debugging`). Not built for Chrome for Android or Safari.
+- **Telegram clients:** Telegram Web K (`web.telegram.org/k/`, `webk.telegram.org`) and Telegram Web A (`web.telegram.org/a/`, `webz.telegram.org`)
+- **Download engine:** sequential 4 MB HTTP Range chunks with progress, speed, ETA, cancel and retry; panel keeps up to 20 tasks; merges into one file under the original filename
+- **Restrictions:** Does not bypass paywalls, memberships or private content. It only downloads media the signed-in account can already view, including in channels where saving is restricted.
+- **Web downloader (public links only):** No Telegram account or extension needed for public `t.me` post/channel links; private links (`t.me/c/…`), private channels and restricted content are not supported by the web tool — they require the extension while signed in to Telegram Web.
+- **Affiliation:** Independent project, not affiliated with, sponsored by or endorsed by Telegram.
+- **Language:** The website is Arabic-first with a full English version (RTL Arabic UI in the extension too).
+
+## Website pages
+
+- [Home — Telegram Media Saver](https://tdl.aether-dz.cv/): overview, highlights, quick start, supported browsers, top FAQ
+- [Examples](https://tdl.aether-dz.cv/examples.html): interactive demo (simulated), annotated screenshots, saved filenames for every media type, quick tips
+- [Features](https://tdl.aether-dz.cv/features.html): the eight core features, how it works in three steps, Web K / Web A compatibility, privacy and what it does not do
+- [Install](https://tdl.aether-dz.cv/install.html): five install steps, package contents, build from source, updating, troubleshooting
+- [FAQ](https://tdl.aether-dz.cv/faq.html): twelve questions and answers
+- [By link — web downloader](https://tdl.aether-dz.cv/downloader.html): public-link downloader for public `t.me` posts and channels (public preview only, no sign-in, no install)
+- [Full documentation](https://tdl.aether-dz.cv/llms-full.txt): complete plain-Markdown documentation with every section, fact and FAQ answer from this site
+
+## Project and source
+
+- [GitHub repository](https://github.com/Aetherdz/telegram-media-saver)
+- [Latest release](https://github.com/Aetherdz/telegram-media-saver/releases/latest)
+- [All releases](https://github.com/Aetherdz/telegram-media-saver/releases)
+- [Issues](https://github.com/Aetherdz/telegram-media-saver/issues)
+- [License (GPL-3.0-or-later)](https://github.com/Aetherdz/telegram-media-saver/blob/main/LICENSE)
+- [Chromium package (v1.0.2 ZIP)](https://github.com/Aetherdz/telegram-media-saver/releases/latest/download/telegram-media-saver-v1.0.2.zip)
+- [Firefox package (v1.0.2 ZIP)](https://github.com/Aetherdz/telegram-media-saver/releases/latest/download/telegram-media-saver-firefox-v1.0.2.zip)
+
+## Benchmarks
+
+- [Full documentation — Benchmarks](https://tdl.aether-dz.cv/llms-full.txt): a local headless-Chromium measurement comparing the web downloader with Telegram's public embed player on 3 public posts (median time from navigation to 100% of the MP4 bytes received). Raw data in [`benchmarks/public-links.json`](https://github.com/Aetherdz/telegram-media-saver/blob/main/benchmarks/public-links.json), measured by [`scripts/bench-public-links.mjs`](https://github.com/Aetherdz/telegram-media-saver/blob/main/scripts/bench-public-links.mjs). It is a local measurement, not a universal guarantee, and does not measure the Telegram app.
+
+## ملخص بالعربية
+
+تيليجرام ميديا سيڤر (Telegram Media Saver) إضافة متصفح مفتوحة المصدر بنظام Manifest V3 (الإصدار 1.0.2، ترخيص GPL-3.0-or-later) تضيف زر تنزيل حقيقيًا على وسائط Telegram Web K و Web A — الفيديو والصور والألبومات والمستندات والرسائل الصوتية — بما فيها القنوات التي يكون فيها الحفظ مقيّدًا. تنزّل الملفات بأجزاء Range بحجم 4 MB داخل المتصفح مباشرة، بدون أي صلاحيات (لا يوجد مفتاح `permissions` في الـ manifest) وبدون خادم خاص بالإضافة، ولا تنزّل إلا ما يستطيع حسابك المسجّل مشاهدته أصلًا. الموقع يعمل بالعربية أولًا مع نسخة إنجليزية كاملة، ويضم أيضًا أداة ويب لتحميل الوسائط من روابط `t.me` العامة بدون تثبيت وبدون تسجيل دخول (الروابط الخاصة تحتاج إلى الإضافة وأنت مسجّل الدخول). المشروع غير تابع لتيليجرام.
