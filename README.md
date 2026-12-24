@@ -119,7 +119,7 @@ npm run build          # builds dist/ (Chromium) and dist-firefox/ (Firefox 128+
 npm test               # build + all 63 tests (unit, API, site, browser)
 ```
 
-Then load `dist/` through **Load unpacked** (or `dist-firefox/` from `about:debugging` for Firefox). Requires Node.js 22 or newer (what CI uses); for the browser tests, a Chromium binary is located automatically — if it isn't, point `CHROME_PATH` at your Chrome or Chromium executable. Other scripts: `npm run check`, `npm run test:unit`, `npm run test:browser`, `npm run icons`, `npm run bench:links`.
+Then load `dist/` through **Load unpacked** (or `dist-firefox/` from `about:debugging` for Firefox). Requires Node.js 22 or newer (what CI uses); for the browser tests, a Chromium binary is located automatically — if it isn't, point `CHROME_PATH` at your Chrome or Chromium executable. Other scripts: `npm run check`, `npm run test:unit`, `npm run test:browser`, `npm run icons`, `npm run bench:links`, `npm run chart`.
 
 ```text
 src/core.js           download engine (UMD): tasks, Range requests, filenames, i18n, settings
@@ -129,6 +129,7 @@ popup/                toolbar popup (HTML/CSS/JS with local fonts)
 manifest.json         MV3 manifest — no permissions, world: "MAIN", document_start
 scripts/build.mjs     builds dist/ (Chromium) and dist-firefox/ (Firefox 128+)
 scripts/bench-public-links.mjs  measures public-link fetch times for the README comparison chart
+scripts/readme-compare-chart.mjs  draws docs/assets/readme-compare.svg from the benchmark data
 docs/                 the website (tdl.aether-dz.cv) + the Vercel link resolver in docs/api/resolve.js
 tests/                63 tests: unit, API, site and real-Chromium Playwright tests
 ```
@@ -195,6 +196,16 @@ If Telegram Media Saver saves you a download, **a ⭐ on this repo helps more pe
 روابط سريعة: [الموقع](https://tdl.aether-dz.cv/) · [الأمثلة](https://tdl.aether-dz.cv/examples.html) · [المزايا](https://tdl.aether-dz.cv/features.html) · [دليل التثبيت](https://tdl.aether-dz.cv/install.html) · [الأسئلة الشائعة](https://tdl.aether-dz.cv/faq.html) · [أحدث إصدار](https://github.com/Aetherdz/telegram-media-saver/releases/latest) · [المشاكل والمقترحات](https://github.com/Aetherdz/telegram-media-saver/issues)
 
 > لا تتجاوز الإضافة أي قيود حساب أو عضوية؛ تنزّل فقط ما يستطيع حسابك مشاهدته أصلًا. المشروع غير تابع لتيليجرام.
+
+## ⏱️ From link to the whole video
+
+<p align="center">
+  <a href="https://tdl.aether-dz.cv/downloader.html">
+    <img src="docs/assets/readme-compare.svg" width="760" alt="Hand-drawn comparison chart: median time from opening a public post link to having 100% of the video fetched is 3.0 s vs 4.4 s for Telegram News, 1.5 s vs 12.2 s for Pavel Durov, and 1.6 s vs 26.3 s for BNO News — our web downloader vs Telegram's public embed player.">
+  </a>
+</p>
+
+<p align="center"><sub>Median of 3 alternating runs in a fresh headless Chromium (cache off, same network), timed from opening the link until 100% of the MP4 bytes are fetched. <b>Ours</b> is the <a href="https://tdl.aether-dz.cv/downloader.html">web downloader</a>; <b>Telegram</b> is the post's public embed player, played muted until fully buffered — not the Telegram app. Reproduce with <code>npm run bench:links</code> and <code>npm run chart</code>; raw data in <a href="benchmarks/public-links.json"><code>benchmarks/public-links.json</code></a>.</sub></p>
 
 ## 📄 License
 

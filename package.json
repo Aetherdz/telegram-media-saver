@@ -16,7 +16,8 @@
     "build": "node scripts/build.mjs",
     "icons": "python3 scripts/make-icons.py",
     "bench:links": "node scripts/bench-public-links.mjs",
-    "check": "node --check src/core.js && node --check src/content.js && node --check src/bridge.js && node --check popup/popup.js && node --check scripts/build.mjs && node --check scripts/bench-public-links.mjs && node --check docs/downloader.js && node --check docs/api/resolve.js && node --check tests/unit.test.cjs && node --check tests/api.test.cjs && node --check tests/site.test.cjs && node --check tests/browser.test.cjs",
+    "chart": "node scripts/readme-compare-chart.mjs",
+    "check": "node --check src/core.js && node --check src/content.js && node --check src/bridge.js && node --check popup/popup.js && node --check scripts/build.mjs && node --check scripts/bench-public-links.mjs && node --check scripts/readme-compare-chart.mjs && node --check docs/downloader.js && node --check docs/api/resolve.js && node --check tests/unit.test.cjs && node --check tests/api.test.cjs && node --check tests/site.test.cjs && node --check tests/browser.test.cjs",
     "test": "node scripts/build.mjs && node --test tests/unit.test.cjs tests/api.test.cjs tests/site.test.cjs tests/browser.test.cjs",
     "test:unit": "node --test tests/unit.test.cjs tests/api.test.cjs tests/site.test.cjs",
     "test:browser": "node scripts/build.mjs && node --test tests/browser.test.cjs"
