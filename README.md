@@ -26,7 +26,7 @@ A personal Manifest V3 Chrome/Chromium extension that adds a visible download bu
 
 ## Install / التثبيت
 
-1. حمّل ملف `telegram-media-saver-v1.0.0.zip` من [أحدث إصدار](https://github.com/Aetherdz/telegram-media-saver/releases/latest) ثم فكّ الضغط (أو حمّله مباشرة من [صفحة التثبيت](https://aetherdz.github.io/telegram-media-saver/install.html)).
+1. حمّل ملف `telegram-media-saver-v1.0.1.zip` من [أحدث إصدار](https://github.com/Aetherdz/telegram-media-saver/releases/latest) ثم فكّ الضغط (أو حمّله مباشرة من [صفحة التثبيت](https://aetherdz.github.io/telegram-media-saver/install.html)).
 2. افتح `chrome://extensions` وفعّل **وضع المطور Developer mode**.
 3. اضغط **Load unpacked / تحميل إضافة غير مجمّعة** واختر المجلد المفكوك (الذي يحتوي `manifest.json`).
 4. ثبّت الإضافة، ثم افتح `https://web.telegram.org/k/` أو `/a/` وسجّل الدخول، وستظهر أزرار التنزيل على الوسائط.

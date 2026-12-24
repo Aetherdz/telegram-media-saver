@@ -94,7 +94,7 @@ test("localization tables, language resolution, and download errors", () => {
 });
 
 test("settings sanitization and storage keys", () => {
-  assert.equal(C.VERSION, "1.0.0");
+  assert.equal(C.VERSION, "1.0.1");
   assert.equal(C.SETTINGS_STORAGE_KEY, "tms-settings-v1");
   assert.equal(C.LEGACY_LANGUAGE_KEY, "tel-media-downloader-language");
   assert.deepEqual(C.sanitizeSettings(null), {

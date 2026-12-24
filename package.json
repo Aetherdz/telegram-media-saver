@@ -1,6 +1,6 @@
 {
   "name": "telegram-saver-extension",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Chrome MV3 extension that adds download buttons to Telegram Web media, including channels with saving restricted.",
   "license": "GPL-3.0-or-later",

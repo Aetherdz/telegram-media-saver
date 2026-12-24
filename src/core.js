@@ -12,7 +12,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function buildCore() {
   "use strict";
 
-  const VERSION = "1.0.0";
+  const VERSION = "1.0.1";
   const DEFAULT_SETTINGS = Object.freeze({
     inlineButtons: true,
     viewerButtons: true,
