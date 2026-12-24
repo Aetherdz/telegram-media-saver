@@ -21,6 +21,28 @@
       ],
       "destination": "https://tdl.aether-dz.cv/:path*",
       "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "(tms|tg|save|get|go)\\.aether-dz\\.cv"
+        }
+      ],
+      "destination": "https://tdl.aether-dz.cv/",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "(tms|tg|save|get|go)\\.aether-dz\\.cv"
+        }
+      ],
+      "destination": "https://tdl.aether-dz.cv/:path*",
+      "permanent": true
     }
   ]
 }
