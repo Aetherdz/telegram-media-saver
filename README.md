@@ -34,7 +34,9 @@ A personal Manifest V3 Chrome/Chromium extension that adds a visible download bu
 للتطوير من المصدر: نفّذ `npm install && npm run build` ثم اختر مجلد `dist/`.
 يتطلب Chrome/Chromium 111 أو أحدث.
 
-صفحات الموقع: [الرئيسية](https://aetherdz.github.io/telegram-media-saver/) · [الأمثلة](https://aetherdz.github.io/telegram-media-saver/examples.html) · [المزايا](https://aetherdz.github.io/telegram-media-saver/features.html) · [التثبيت](https://aetherdz.github.io/telegram-media-saver/install.html) · [الأسئلة الشائعة](https://aetherdz.github.io/telegram-media-saver/faq.html)
+صفحات الموقع: [الرئيسية](https://aetherdz.github.io/telegram-media-saver/) · [الأمثلة](https://aetherdz.github.io/telegram-media-saver/examples.html) · [المزايا](https://aetherdz.github.io/telegram-media-saver/features.html) · [التثبيت](https://aetherdz.github.io/telegram-media-saver/install.html) · [الأسئلة الشائعة](https://aetherdz.github.io/telegram-media-saver/faq.html) · [تحميل برابط](https://aetherdz.github.io/telegram-media-saver/downloader.html)
+
+أداة [تحميل برابط](https://aetherdz.github.io/telegram-media-saver/downloader.html) أداة ويب بدون تثبيت: تلصق رابط منشور أو قناة عامة من `t.me` فتقرأ المعاينة العامة لتيليجرام (عبر دالة Vercel في `docs/api/resolve.js`) وتنزّل الفيديو والصور المتاحة مباشرة من شبكة تيليجرام إلى المتصفح. لا تسجيل دخول، ولا تدعم الروابط الخاصة أو المحتوى المقيّد.
 
 ## Usage / الاستخدام
 
