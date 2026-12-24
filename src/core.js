@@ -12,7 +12,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function buildCore() {
   "use strict";
 
-  const VERSION = "1.0.1";
+  const VERSION = "1.0.2";
   const DEFAULT_SETTINGS = Object.freeze({
     inlineButtons: true,
     viewerButtons: true,
@@ -295,6 +295,69 @@
     }
     if (media.document && media.document.id != null) return media.document;
     return null;
+  };
+
+  // Reads width/height from the document shapes Telegram Web K exposes:
+  // raw TL attributes (documentAttributeVideo), a pre-parsed video_attributes object,
+  // or flattened w/h fields used by simplified wrappers.
+  const getDocumentVideoSize = (doc) => {
+    if (!doc || typeof doc !== "object") return { width: 0, height: 0 };
+    const sources = [];
+    if (doc.video_attributes && typeof doc.video_attributes === "object") sources.push(doc.video_attributes);
+    if (Array.isArray(doc.attributes)) {
+      for (const attribute of doc.attributes) {
+        if (!attribute || typeof attribute !== "object") continue;
+        if (attribute._ === "documentAttributeVideo" || attribute.type === "video") sources.push(attribute);
+      }
+    }
+    if (doc.w != null || doc.h != null || doc.width != null || doc.height != null) sources.push(doc);
+    for (const source of sources) {
+      const width = Number(source.w != null ? source.w : source.width) || 0;
+      const height = Number(source.h != null ? source.h : source.height) || 0;
+      if (width > 0 && height > 0) return { width, height };
+      if (width > 0 || height > 0) return { width, height };
+    }
+    return { width: 0, height: 0 };
+  };
+
+  const isUsableDocument = (doc) =>
+    Boolean(doc && typeof doc === "object" && doc.id != null && doc.access_hash != null);
+
+  // Alternative qualities (messageMediaDocument.alt_documents / legacy alt_document) are
+  // ordered by the client/server default, not guaranteed best-first. Pick the highest
+  // resolution variant (then the largest file) so video downloads are the full-quality
+  // version that best fits the viewer's screen instead of whichever preview was selected.
+  const pickBestVideoDocument = (documents) => {
+    const list = (Array.isArray(documents) ? documents : [documents]).filter(isUsableDocument);
+    let best = null;
+    let bestArea = -1;
+    let bestSize = -1;
+    for (const doc of list) {
+      const { width, height } = getDocumentVideoSize(doc);
+      const area = width * height;
+      const size = Number.isFinite(Number(doc.size)) ? Number(doc.size) : 0;
+      const better = area > bestArea ||
+        (area === bestArea && size > bestSize) ||
+        (area === bestArea && size === bestSize && best == null);
+      if (better) {
+        best = doc;
+        bestArea = area;
+        bestSize = size;
+      }
+    }
+    return best || list[0] || null;
+  };
+
+  const getPreferredMessageDocument = (message) => {
+    const primary = getMessageDocument(message);
+    if (!primary) return null;
+    const media = message && message.media;
+    if (!media || getDocumentKind(primary) !== "video") return primary;
+    const alternates = [];
+    if (Array.isArray(media.alt_documents)) alternates.push(...media.alt_documents);
+    if (media.alt_document && typeof media.alt_document === "object") alternates.push(media.alt_document);
+    if (!alternates.length) return primary;
+    return pickBestVideoDocument([primary, ...alternates]) || primary;
   };
 
   const getMessagePhoto = (message) => {
@@ -1035,6 +1098,9 @@
     buildWebKPhotoDownloadOptions,
     pickLargestPhotoSize,
     getMessageDocument,
+    getPreferredMessageDocument,
+    pickBestVideoDocument,
+    getDocumentVideoSize,
     getMessagePhoto,
     getDocumentKind,
     inferKindFromUrl,

@@ -4,7 +4,7 @@
 
   var doc = document;
   var root = doc.documentElement;
-  var FALLBACK_API = "https://telegram-media-saver-eight.vercel.app";
+  var FALLBACK_API = "https://tdl.aether-dz.cv";
   var FETCH_TIMEOUT = 25000;
 
   var form = doc.getElementById("dl-form");

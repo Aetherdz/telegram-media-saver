@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Telegram Media Saver",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Adds download buttons to Telegram Web media, including channels with saving restricted, and downloads files in-browser.",
   "minimum_chrome_version": "111",
   "icons": {
@@ -10,7 +10,29 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
+  "action": {
+    "default_title": "Telegram Media Saver",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
   "content_scripts": [
+    {
+      "matches": [
+        "https://web.telegram.org/*",
+        "https://webk.telegram.org/*",
+        "https://webz.telegram.org/*"
+      ],
+      "js": [
+        "src/bridge.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    },
     {
       "matches": [
         "https://web.telegram.org/*",

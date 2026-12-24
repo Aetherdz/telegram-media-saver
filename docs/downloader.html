@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title data-en="By link — Telegram Media Saver">تحميل برابط — Telegram Media Saver</title>
   <meta name="description" content="أداة ويب تنزّل وسائط تيليجرام من رابط منشور عام أو قناة عامة: ألصق رابط t.me واحصل على الفيديو والصور من المعاينة العامة مباشرة إلى متصفحك — بدون تثبيت وبدون تسجيل دخول." data-en-content="A web tool that downloads Telegram media from a public post or channel link: paste a t.me link and get the available video and photos from the public preview straight to your browser — no install, no sign-in.">
-  <meta name="theme-color" content="#10112a">
+  <meta name="theme-color" content="#040b18">
   <meta name="color-scheme" content="dark">
-  <link rel="canonical" href="https://aetherdz.github.io/telegram-media-saver/downloader.html">
+  <link rel="canonical" href="https://tdl.aether-dz.cv/downloader.html">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icon32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="assets/icon16.png">
   <link rel="apple-touch-icon" href="assets/icon128.png">
@@ -15,15 +15,15 @@
   <meta property="og:site_name" content="Telegram Media Saver">
   <meta property="og:title" content="By link — Telegram Media Saver">
   <meta property="og:description" content="Paste a public t.me post or channel link and download the available Telegram media straight from Telegram's CDN to your browser. Public content only, no sign-in.">
-  <meta property="og:url" content="https://aetherdz.github.io/telegram-media-saver/downloader.html">
-  <meta property="og:image" content="https://aetherdz.github.io/telegram-media-saver/assets/preview-chat-en.webp">
+  <meta property="og:url" content="https://tdl.aether-dz.cv/downloader.html">
+  <meta property="og:image" content="https://tdl.aether-dz.cv/assets/preview-chat-en.webp">
   <meta property="og:image:alt" content="Telegram Media Saver extension preview">
   <meta property="og:locale" content="ar_AR">
   <meta property="og:locale:alternate" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="By link — Telegram Media Saver">
   <meta name="twitter:description" content="Paste a public t.me post or channel link and download the available Telegram media straight from Telegram's CDN to your browser. Public content only, no sign-in.">
-  <meta name="twitter:image" content="https://aetherdz.github.io/telegram-media-saver/assets/preview-chat-en.webp">
+  <meta name="twitter:image" content="https://tdl.aether-dz.cv/assets/preview-chat-en.webp">
   <link rel="stylesheet" href="styles.css">
   <script>
 (function () {
@@ -96,13 +96,14 @@
         <a href="install.html" data-en="Install">التثبيت</a>
         <a href="faq.html" data-en="FAQ">الأسئلة</a>
         <a href="downloader.html" class="is-active" aria-current="page" data-en="By link">تحميل برابط</a>
-        <a class="nav-cta" href="https://github.com/Aetherdz/telegram-media-saver/releases/latest/download/telegram-media-saver-v1.0.1.zip">
+        <a class="nav-cta" href="https://github.com/Aetherdz/telegram-media-saver/releases/latest/download/telegram-media-saver-v1.0.2.zip">
           <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
           <span data-en="Download extension (ZIP)">تحميل الإضافة (ZIP)</span>
         </a>
     </nav>
     <div class="header-actions">
       <div class="lang-switch" role="group" aria-label="اللغة" data-en-aria-label="Language">
+        <svg class="ico lang-globe" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg>
         <button type="button" class="lang-btn" data-lang="ar" aria-pressed="true" aria-label="العربية">ع</button>
         <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" aria-label="English">EN</button>
       </div>
@@ -272,9 +273,9 @@
         <p data-en="Download the ready ZIP, unzip it, then add the folder from chrome://extensions with Developer mode and Load unpacked. Under a minute.">نزّل ملف ZIP الجاهز، فك الضغط، ثم أضف المجلد من صفحة الإضافات عبر «وضع المطور» و«Load unpacked». أقل من دقيقة.</p>
       </div>
       <div class="footer-cta-actions">
-        <a class="btn btn-primary btn-lg" href="https://github.com/Aetherdz/telegram-media-saver/releases/latest/download/telegram-media-saver-v1.0.1.zip">
+        <a class="btn btn-primary btn-lg" href="https://github.com/Aetherdz/telegram-media-saver/releases/latest/download/telegram-media-saver-v1.0.2.zip">
           <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
-          <span data-en="Download v1.0.1 (ZIP)">تحميل الإصدار v1.0.1 (ZIP)</span>
+          <span data-en="Download v1.0.2 (ZIP)">تحميل الإصدار v1.0.2 (ZIP)</span>
         </a>
         <a class="btn btn-glass btn-lg" href="install.html">
           <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-terminal"/></svg>
@@ -313,15 +314,6 @@
         <a href="https://github.com/Aetherdz/telegram-media-saver/issues" target="_blank" rel="noopener" data-en="Issues">المشكلات</a>
         <a href="https://github.com/Aetherdz/telegram-media-saver/blob/main/LICENSE" target="_blank" rel="noopener" data-en="License (GPL-3.0)">الترخيص (GPL-3.0)</a>
       </nav>
-
-      <div class="footer-col">
-        <h3 data-en="Credits">الفضل</h3>
-        <p class="footer-credit" data-en="Download engine and UI baseline adapted from Neet-Nestor/Telegram-Media-Downloader (GPL-3.0), with substantial changes for an installable MV3 extension.">محرك التنزيل والواجهة الأساسية مقتبسان من Neet-Nestor/Telegram-Media-Downloader (GPL-3.0)، مع تعديلات كبيرة لتصبح إضافة MV3 قابلة للتثبيت.</p>
-        <a class="subtle-link" href="https://github.com/Neet-Nestor/Telegram-Media-Downloader" target="_blank" rel="noopener">
-          <span>Neet-Nestor/Telegram-Media-Downloader</span>
-          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-external"/></svg>
-        </a>
-      </div>
     </div>
 
     <div class="footer-bottom">

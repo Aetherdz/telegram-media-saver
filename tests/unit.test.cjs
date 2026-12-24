@@ -2,7 +2,12 @@
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
+const { execFileSync } = require("node:child_process");
+const fs = require("node:fs");
+const path = require("node:path");
 const C = require("../src/core.js");
+
+const ROOT = path.resolve(__dirname, "..");
 
 const encoder = new TextEncoder();
 
@@ -94,7 +99,7 @@ test("localization tables, language resolution, and download errors", () => {
 });
 
 test("settings sanitization and storage keys", () => {
-  assert.equal(C.VERSION, "1.0.1");
+  assert.equal(C.VERSION, "1.0.2");
   assert.equal(C.SETTINGS_STORAGE_KEY, "tms-settings-v1");
   assert.equal(C.LEGACY_LANGUAGE_KEY, "tel-media-downloader-language");
   assert.deepEqual(C.sanitizeSettings(null), {
@@ -320,6 +325,36 @@ test("DownloadOptions builders and media helpers", () => {
   assert.equal(C.getDocumentKind({ type: "pdf", mime_type: "application/pdf" }), "file");
   assert.equal(C.getDocumentKind({ type: "pdf", mime_type: "image/png" }), "file");
   assert.equal(C.getDocumentKind(null), "file");
+
+  // Video quality selection: alternative qualities (alt_documents) are ranked by resolution, then size.
+  const lowDoc = {
+    _: "document", id: 11, access_hash: "h11", size: 1000, mime_type: "video/mp4", type: "video",
+    attributes: [{ _: "documentAttributeVideo", w: 640, h: 360, duration: 12 }],
+  };
+  const midDoc = {
+    _: "document", id: 12, access_hash: "h12", size: 3000, mime_type: "video/mp4", type: "video",
+    attributes: [{ _: "documentAttributeVideo", w: 1280, h: 720, duration: 12 }],
+  };
+  const highDoc = {
+    _: "document", id: 13, access_hash: "h13", size: 5000, mime_type: "video/mp4", type: "video",
+    video_attributes: { w: 1920, h: 1080, duration: 12 },
+  };
+  const qualityMessage = { media: { _: "messageMediaDocument", document: lowDoc, alt_documents: [midDoc, highDoc] } };
+  assert.equal(C.getPreferredMessageDocument(qualityMessage), highDoc);
+  assert.equal(C.getMessageDocument(qualityMessage), lowDoc);
+  assert.equal(C.getPreferredMessageDocument({ media: { _: "messageMediaDocument", document: lowDoc, alt_document: highDoc } }), highDoc);
+  assert.equal(C.getPreferredMessageDocument({ media: { _: "messageMediaDocument", document: { ...highDoc }, alt_documents: [midDoc] } }).id, 13);
+
+  const smallDoc = { id: 20, access_hash: "a", size: 900, mime_type: "video/mp4", type: "video" };
+  const bigDoc = { id: 21, access_hash: "b", size: 9000, mime_type: "video/mp4", type: "video" };
+  assert.equal(C.getPreferredMessageDocument({ media: { _: "messageMediaDocument", document: smallDoc, alt_documents: [bigDoc] } }), bigDoc);
+  assert.equal(C.getPreferredMessageDocument({ media: { _: "messageMediaDocument", document: smallDoc, alt_documents: [{ id: 99 }, bigDoc] } }), bigDoc);
+  const pdfDoc = { id: 30, access_hash: "c", size: 10, mime_type: "application/pdf", type: "pdf" };
+  assert.equal(C.getPreferredMessageDocument({ media: { _: "messageMediaDocument", document: pdfDoc, alt_documents: [highDoc] } }), pdfDoc);
+  assert.equal(C.getPreferredMessageDocument({ media: { _: "messageMediaPhoto", photo: { _: "photo", id: 1 } } }), null);
+  assert.deepEqual(C.getDocumentVideoSize({ attributes: [{ _: "documentAttributeVideo", w: 1080, h: 1920 }] }), { width: 1080, height: 1920 });
+  assert.deepEqual(C.getDocumentVideoSize({ w: 800, h: 600 }), { width: 800, height: 600 });
+  assert.deepEqual(C.getDocumentVideoSize(null), { width: 0, height: 0 });
 
   assert.equal(C.inferKindFromUrl("stream/" + encodeURIComponent(JSON.stringify({ mimeType: "video/mp4" })), "https://web.telegram.org/k/"), "video");
   assert.equal(C.inferKindFromUrl(C.buildStreamUrl({ mimeType: "audio/ogg" }), "https://web.telegram.org/k/"), "audio");
@@ -971,4 +1006,63 @@ test("download manager reports failures with localized errors", async () => {
   } finally {
     console.error = originalError;
   }
+});
+
+test("build emits zero-permission Chromium and Firefox 128+ packages with popup and bridge", () => {
+  execFileSync(process.execPath, [path.join(ROOT, "scripts", "build.mjs")], { cwd: ROOT, stdio: "pipe" });
+  const readJson = (relative) => JSON.parse(fs.readFileSync(path.join(ROOT, relative), "utf8"));
+  const chromium = readJson("dist/manifest.json");
+  const firefox = readJson("dist-firefox/manifest.json");
+
+  assert.equal(chromium.version, "1.0.2");
+  assert.equal(firefox.version, "1.0.2");
+  assert.equal(chromium.permissions, undefined);
+  assert.equal(chromium.host_permissions, undefined);
+  assert.equal(firefox.permissions, undefined);
+  assert.equal(firefox.host_permissions, undefined);
+  assert.equal(chromium.action.default_popup, "popup/popup.html");
+  assert.equal(firefox.action.default_popup, "popup/popup.html");
+  assert.ok(chromium.minimum_chrome_version);
+  assert.equal(firefox.minimum_chrome_version, undefined);
+  assert.equal(firefox.browser_specific_settings.gecko.id, "telegram-media-saver@aether-dz.cv");
+  assert.equal(firefox.browser_specific_settings.gecko.strict_min_version, "128.0");
+
+  for (const [label, manifest] of [["chromium", chromium], ["firefox", firefox]]) {
+    const bridge = manifest.content_scripts.find((script) => (script.js || []).includes("src/bridge.js"));
+    assert.ok(bridge, `${label} ships src/bridge.js`);
+    assert.equal(bridge.world, undefined, `${label} bridge runs in the ISOLATED world`);
+    const main = manifest.content_scripts.find((script) => script.world === "MAIN");
+    assert.ok(main, `${label} has a MAIN-world content script`);
+    assert.deepEqual(main.js, ["src/core.js", "src/content.js"]);
+    assert.equal(main.run_at, "document_start");
+    for (const file of [
+      "manifest.json",
+      "src/core.js",
+      "src/content.js",
+      "src/bridge.js",
+      "popup/popup.html",
+      "popup/popup.css",
+      "popup/popup.js",
+      "popup/fonts/ibm-plex-sans-arabic-400-arabic.woff2",
+      "popup/fonts/space-grotesk-latin.woff2",
+      "icons/icon16.png",
+      "icons/icon128.png",
+      "LICENSE",
+    ]) {
+      assert.ok(fs.existsSync(path.join(ROOT, `dist/${file}`)), `dist/${file}`);
+      assert.ok(fs.existsSync(path.join(ROOT, `dist-firefox/${file}`)), `dist-firefox/${file}`);
+    }
+  }
+
+  const popupCss = fs.readFileSync(path.join(ROOT, "popup/popup.css"), "utf8").toLowerCase();
+  for (const stale of ["#fadcfe", "#c7f3f6", "#fefdf9", "#a4c6e9", "#838bcc", "#b8aee3"]) {
+    assert.ok(!popupCss.includes(stale), `popup must drop stale pastel colour ${stale}`);
+  }
+  assert.ok(popupCss.includes("#050b1a"), "popup navy background token");
+  assert.ok(popupCss.includes("#2f9bff"), "popup electric blue token");
+  assert.ok(popupCss.includes("#ffb13d"), "popup warm orange token");
+  assert.ok(!/backdrop-filter/i.test(popupCss), "popup has no backdrop-filter");
+  assert.ok(!/filter\s*:\s*blur\(/i.test(popupCss), "popup has no blur filter");
+  const popupHtml = fs.readFileSync(path.join(ROOT, "popup/popup.html"), "utf8");
+  assert.ok(popupHtml.includes("v1.0.2"), "popup fallback version label");
 });

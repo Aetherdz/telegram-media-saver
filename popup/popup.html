@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Telegram Media Saver</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="app" id="app" data-state="checking">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <img src="../icons/icon48.png" width="42" height="42" alt="">
+        </span>
+        <span class="brand-copy">
+          <strong>Telegram Media Saver</strong>
+          <span class="tagline">
+            <span data-i18n="tagline">أدوات التنزيل والإعدادات</span>
+            <span class="version-pill" id="version-pill">v1.0.2</span>
+          </span>
+        </span>
+      </div>
+      <div class="lang-switch" role="group" data-i18n-aria="langGroup" aria-label="لغة الواجهة">
+        <button type="button" class="lang-btn" data-lang-option="auto" data-i18n="langAuto" aria-pressed="false">تلقائي</button>
+        <button type="button" class="lang-btn" data-lang-option="ar" aria-pressed="false">ع</button>
+        <button type="button" class="lang-btn lang-btn-en" data-lang-option="en" aria-pressed="false">EN</button>
+      </div>
+    </header>
+
+    <section class="status" aria-live="polite">
+      <span class="status-orb" aria-hidden="true"></span>
+      <div class="status-copy">
+        <strong id="status-title" data-i18n="connecting">جارٍ الاتصال بتيليجرام...</strong>
+        <span id="status-desc" data-i18n="connectingDesc">نتحقق من صفحة Telegram Web المفتوحة</span>
+      </div>
+      <a class="status-action" id="status-action" href="https://web.telegram.org/k/" target="_blank" rel="noopener" hidden>
+        <span data-i18n="openTelegramShort">فتح تيليجرام</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg>
+      </a>
+    </section>
+
+    <section class="options" aria-labelledby="options-heading">
+      <div class="section-head">
+        <h2 id="options-heading" data-i18n="optionsTitle">خيارات الأزرار</h2>
+        <span class="counter" id="active-count">3 / 3</span>
+      </div>
+      <div class="option-list">
+        <label class="option" for="opt-inline" data-option="inlineButtons">
+          <span class="option-icon option-icon-blue" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="m10 9.2 4.5 2.8-4.5 2.8Z" fill="currentColor" stroke="none"></path></svg>
+          </span>
+          <span class="option-copy">
+            <strong data-i18n="inlineTitle">أزرار الوسائط داخل المحادثة</strong>
+            <small data-i18n="inlineDesc">زر تنزيل على الفيديو والصور والرسائل الدائرية</small>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="opt-inline" data-setting="inlineButtons" role="switch">
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </span>
+        </label>
+
+        <label class="option" for="opt-viewer" data-option="viewerButtons">
+          <span class="option-icon option-icon-pink" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M16 3h3a2 2 0 0 1 2 2v3"></path><path d="M8 21H5a2 2 0 0 1-2-2v-3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path><circle cx="12" cy="12" r="2.6"></circle></svg>
+          </span>
+          <span class="option-copy">
+            <strong data-i18n="viewerTitle">أزرار نافذة العارض</strong>
+            <small data-i18n="viewerDesc">زر تنزيل في شريط أدوات عارض الصور والفيديو</small>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="opt-viewer" data-setting="viewerButtons" role="switch">
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </span>
+        </label>
+
+        <label class="option" for="opt-documents" data-option="documentButtons">
+          <span class="option-icon option-icon-lav" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"></path><path d="M14 3v5h5"></path><path d="M9 13h6"></path><path d="M9 17h4"></path></svg>
+          </span>
+          <span class="option-copy">
+            <strong data-i18n="docTitle">أزرار الملفات والمستندات</strong>
+            <small data-i18n="docDesc">زر تنزيل على PDF والملفات الصوتية والمستندات</small>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="opt-documents" data-setting="documentButtons" role="switch">
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </span>
+        </label>
+      </div>
+    </section>
+
+    <section class="downloads-card" aria-labelledby="downloads-heading">
+      <div class="downloads-head">
+        <span class="downloads-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 3v11"></path><path d="m7.5 10.5 4.5 4.5 4.5-4.5"></path><path d="M5 17.5v2.5h14v-2.5"></path></svg>
+        </span>
+        <div>
+          <h2 id="downloads-heading" data-i18n="downloadsTitle">لوحة التنزيلات</h2>
+          <p id="downloads-desc" data-i18n="downloadsEmpty">لا توجد تنزيلات نشطة الآن</p>
+        </div>
+        <span class="task-badge" id="task-badge" hidden>0</span>
+      </div>
+      <button type="button" class="downloads-btn" id="open-panel-btn" disabled>
+        <span data-i18n="openPanel">عرض لوحة التنزيلات</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+      </button>
+    </section>
+
+    <footer class="footer">
+      <div class="chips">
+        <span class="chip" data-i18n="chipPermissions">بدون صلاحيات</span>
+        <span class="chip" data-i18n="chipLocal">تنزيل داخل المتصفح</span>
+        <span class="chip" data-i18n="chipPlatforms">Web K + Web A</span>
+      </div>
+      <div class="footer-row">
+        <span class="version" id="version">v1.0.2</span>
+        <nav class="links" data-i18n-aria="linksLabel" aria-label="روابط">
+          <a href="https://tdl.aether-dz.cv/" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"></path></svg>
+            <span data-i18n="siteLink">الموقع</span>
+          </a>
+          <a href="https://github.com/Aetherdz/telegram-media-saver" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.35 4.68-4.58 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"></path></svg>
+            <span>GitHub</span>
+          </a>
+        </nav>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

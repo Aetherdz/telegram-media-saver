@@ -755,7 +755,7 @@
   }
 
   function sourceFromWebKDocumentMessage(message) {
-    const doc = C.getMessageDocument(message);
+    const doc = C.getPreferredMessageDocument(message);
     if (!doc) return null;
     return sourceFromWebKDoc(doc);
   }
@@ -770,8 +770,9 @@
     if (!el) return null;
     if (type === "document") {
       const row = el.closest?.(".document") || el;
-      let doc = row.doc || C.getMessageDocument(row.message);
-      if (!doc) doc = C.getMessageDocument(getWebKMessageForElement(row));
+      const message = row.message || getWebKMessageForElement(row);
+      let doc = C.getPreferredMessageDocument(message);
+      if (!doc) doc = row.doc || C.getMessageDocument(message);
       return doc ? sourceFromWebKDoc(doc) : null;
     }
     if (type === "photo") {
@@ -792,7 +793,7 @@
     if (type === "audio") {
       const audioEl = el.closest?.("audio-element") || el;
       const message = audioEl.message || getWebKMessageForElement(audioEl);
-      const doc = C.getMessageDocument(message);
+      const doc = C.getPreferredMessageDocument(message);
       if (doc) {
         const source = sourceFromWebKDoc(doc);
         if (source) return source;
@@ -867,7 +868,7 @@
 
     if (video) {
       for (const message of messages) {
-        const doc = C.getMessageDocument(message);
+        const doc = C.getPreferredMessageDocument(message);
         if (!doc || !isWebKViewerVideoDoc(doc)) continue;
         const source = sourceFromWebKDoc(doc);
         if (source) return source;
@@ -876,7 +877,7 @@
     }
     if (img) {
       for (const message of messages) {
-        const doc = C.getMessageDocument(message);
+        const doc = C.getPreferredMessageDocument(message);
         if (!doc || !isWebKViewerVideoDoc(doc)) continue;
         // A video viewer can show the poster <img> before the player mounts.
         const source = sourceFromWebKDoc(doc);
@@ -894,6 +895,9 @@
       container.querySelector(".media-viewer-aspecter video") || container.querySelector("video");
     const videoSource = resolveWebKVideoElement(video);
     if (videoSource) return videoSource;
+    // A mounted video player without a loaded source is a video story still buffering:
+    // never fall back to its poster/cover image.
+    if (video) return null;
     const images = container.querySelectorAll("img.media-photo");
     const img = images[images.length - 1] || container.querySelector(".media-viewer-aspecter img");
     const imageUrl = C.getMediaSource(img);
@@ -913,7 +917,7 @@
       ? candidates[0]
       : (candidates.find((el) => el.audio && !el.audio.paused) || candidates[0]);
     if (!element) return null;
-    const doc = C.getMessageDocument(element.message || getWebKMessageForElement(element));
+    const doc = C.getPreferredMessageDocument(element.message || getWebKMessageForElement(element));
     if (doc) {
       const source = sourceFromWebKDoc(doc);
       if (source) return source;
@@ -952,6 +956,8 @@
     const video = story.querySelector("video");
     const videoUrl = C.getMediaSource(video);
     if (videoUrl) return { url: videoUrl, kind: "video" };
+    // A video story that still shows its cover while buffering must not save the cover.
+    if (video) return null;
     const images = story.querySelectorAll("img.PVZ8TOWS");
     const img = images[images.length - 1] || story.querySelector(".media-viewer-aspecter img");
     const imageUrl = C.getMediaSource(img);
@@ -1281,6 +1287,72 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Toolbar popup bridge (MAIN world side)
+  // ---------------------------------------------------------------------------
+
+  function getPopupState() {
+    const tasks = manager.getTasks();
+    return {
+      settings: { ...settings },
+      page: isWebK() ? "webk" : isWebA() ? "weba" : "other",
+      totalTasks: tasks.length,
+      activeTasks: tasks.filter((task) => !task.finished).length,
+    };
+  }
+
+  function openPopupPanel() {
+    const state = getPopupState();
+    if (!state.totalTasks) return { opened: false, reason: "empty", state };
+    if (!ensurePanel() || !panel) return { opened: false, reason: "unavailable", state };
+    panel.hidden = false;
+    if (taskList) taskList.hidden = false;
+    setSettingsOpen(false);
+    updatePanelToggleText();
+    updatePanel();
+    try {
+      panel.scrollIntoView({ block: "nearest" });
+    } catch {
+      // Older browsers may not support scrollIntoView options.
+    }
+    return { opened: true, state: getPopupState() };
+  }
+
+  function handlePopupRequest(type, payload) {
+    if (type === "getState") return { ok: true, result: getPopupState() };
+    if (type === "setSettings") {
+      const patch = payload && typeof payload === "object" && !Array.isArray(payload) ? payload : {};
+      const safePatch = {};
+      if (Object.prototype.hasOwnProperty.call(patch, "inlineButtons")) safePatch.inlineButtons = patch.inlineButtons;
+      if (Object.prototype.hasOwnProperty.call(patch, "viewerButtons")) safePatch.viewerButtons = patch.viewerButtons;
+      if (Object.prototype.hasOwnProperty.call(patch, "documentButtons")) safePatch.documentButtons = patch.documentButtons;
+      if (Object.prototype.hasOwnProperty.call(patch, "language")) safePatch.language = patch.language;
+      applySettings(safePatch);
+      return { ok: true, result: getPopupState() };
+    }
+    if (type === "openPanel") return { ok: true, result: openPopupPanel() };
+    return { ok: false, error: "unknown-type" };
+  }
+
+  function handleBridgeMessage(event) {
+    if (event.source !== window) return;
+    const data = event.data;
+    if (!data || typeof data !== "object" || data.__tms !== "bridge-request") return;
+    let response;
+    try {
+      response = handlePopupRequest(data.type, data.payload);
+    } catch (error) {
+      response = { ok: false, error: String((error && error.message) || error) };
+    }
+    window.postMessage({
+      __tms: "bridge-response",
+      id: data.id,
+      ok: Boolean(response && response.ok),
+      result: response && response.result,
+      error: response && response.error,
+    }, "*");
+  }
+
+  // ---------------------------------------------------------------------------
   // Startup
   // ---------------------------------------------------------------------------
 
@@ -1299,6 +1371,8 @@
       }
     });
   }
+
+  window.addEventListener("message", handleBridgeMessage);
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", start, { once: true });

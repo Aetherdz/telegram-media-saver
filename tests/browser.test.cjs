@@ -2,6 +2,7 @@
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
+const crypto = require("node:crypto");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -10,6 +11,13 @@ const { chromium } = require("playwright-core");
 
 const ROOT = path.resolve(__dirname, "..");
 const DIST = path.join(ROOT, "dist");
+
+// Chromium derives an unpacked extension's ID from the sha256 of its absolute path.
+function extensionIdFor(directory) {
+  const hash = crypto.createHash("sha256").update(path.resolve(directory)).digest("hex").slice(0, 32);
+  return hash.split("").map((nibble) => String.fromCharCode(97 + parseInt(nibble, 16))).join("");
+}
+const EXTENSION_ID = extensionIdFor(DIST);
 const TMP_ROOT = fs.existsSync("/tmp/opencode") ? "/tmp/opencode" : os.tmpdir();
 const CHUNK_CAP = 7;
 const REQUEST_CHUNK = 4 * 1024 * 1024;
@@ -261,6 +269,14 @@ const VIEWER_POSTER_VIDEO_BYTES = Buffer.from("Viewer poster-only video payload 
 const WEBA_VIDEO_BYTES = Buffer.from("WebA inline video payload bytes 0123456789", "utf8");
 const WEBA_PHOTO_BYTES = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0xfe, 0xed, 0xfa, 0xce, 0x01, 0x02, 0x03, 0x04]);
 const WEBA_VIEWER_VIDEO_BYTES = Buffer.from("WebA viewer video payload bytes ABCDEFGHIJK", "utf8");
+const QUALITY_LOW_BYTES = Buffer.from("360p low quality variant payload 0123456789", "utf8");
+const QUALITY_MID_BYTES = Buffer.from("720p medium quality variant payload 0123456789 abcdefghij", "utf8");
+const QUALITY_HIGH_BYTES = Buffer.from("1080p HIGHEST quality variant payload :: full-resolution :: 0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ", "utf8");
+const QUALITY_VIEWER_HIGH_BYTES = Buffer.from("1080p viewer highest quality payload :: poster is not the video :: 9876543210", "utf8");
+const STORY_VIDEO_BYTES = Buffer.from("WebK story actual video bytes :: playable clip :: 0123456789", "utf8");
+const WEBA_STORY_VIDEO_BYTES = Buffer.from("WebA story actual video bytes :: playable clip :: ABCDEFGHIJKLMNOP", "utf8");
+const STORY_COVER_BYTES = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x2a, 0x2a, 0x2a, 0x2a]);
+const POPUP_VIDEO_BYTES = Buffer.from("Popup options video payload bytes 0123456789", "utf8");
 
 test("WebK restricted-channel video and round note download through capped stream ranges with Arabic RTL panel", { skip: SKIP }, async () => {
   const html = htmlDocument({
@@ -1016,5 +1032,301 @@ test("WebA inline video/photo and viewer buttons download blob media", { skip: S
     assert.ok(fileNames.includes(expectedPhotoName));
     assert.ok(fileNames.includes(expectedViewerName));
     assert.equal(streamRequests.length, 0);
+  });
+});
+
+test("WebK inline video and poster-only viewer download the highest-resolution alt_documents variant", { skip: SKIP }, async () => {
+  const html = htmlDocument({
+    head: NO_PICKER,
+    body: `
+      <div class="bubble" id="quality-bubble" data-mid="701" data-peer-id="-1001234500001">
+        <div class="attachment media-container" id="quality-attachment">
+          <video class="media-video" id="quality-video" muted loop playsinline></video>
+        </div>
+      </div>
+      <script>
+        const videoDoc = (id, w, h, size, fileName) => ({
+          _: "document", id, access_hash: "hash-" + id, dc_id: 2, size, mime_type: "video/mp4",
+          file_name: fileName, file_reference: [1, id & 255], type: "video",
+          attributes: [{ _: "documentAttributeVideo", w, h, duration: 20 }]
+        });
+        const qualityMsg = {
+          mid: 701, peerId: -1001234500001,
+          media: {
+            _: "messageMediaDocument",
+            document: videoDoc(911, 640, 360, ${QUALITY_LOW_BYTES.length}, "Quality Clip"),
+            alt_documents: [
+              videoDoc(912, 1280, 720, ${QUALITY_MID_BYTES.length}, "Quality Clip"),
+              videoDoc(913, 1920, 1080, ${QUALITY_HIGH_BYTES.length}, "Quality Clip")
+            ]
+          }
+        };
+        const viewerMsg = {
+          mid: 702, peerId: -1001234500001,
+          media: {
+            _: "messageMediaDocument",
+            document: videoDoc(921, 854, 480, ${QUALITY_LOW_BYTES.length}, "Viewer Quality"),
+            alt_documents: [
+              videoDoc(923, 1920, 1080, ${QUALITY_VIEWER_HIGH_BYTES.length}, "Viewer Quality")
+            ]
+          }
+        };
+        window.apiManagerProxy = {
+          getMessageByPeer(peerId, mid) {
+            if (peerId === -1001234500001 && mid === 701) return qualityMsg;
+            return undefined;
+          }
+        };
+        window.__insertQualityViewer = function () {
+          const host = document.createElement("div");
+          host.className = "media-viewer-whole";
+          host.id = "viewer";
+          host.innerHTML = \`
+            <div class="media-viewer-topbar">
+              <div class="media-viewer-title">Viewer</div>
+              <div class="media-viewer-buttons"><button type="button" id="native">Native</button></div>
+            </div>
+            <div class="media-viewer-movers">
+              <div class="media-viewer-aspecter"><img class="thumbnail" id="viewer-poster" alt=""></div>
+            </div>\`;
+          document.body.appendChild(host);
+          document.getElementById("viewer-poster").src = __tmsBlobUrl("${POSTER_JPEG_BYTES.toString("base64")}", "image/jpeg");
+          window.appMediaViewer = { target: { message: viewerMsg } };
+        };
+      </script>
+    `,
+  });
+
+  await withFixture({
+    path: "/k/quality",
+    html,
+    streamPayloads: {
+      911: QUALITY_LOW_BYTES,
+      912: QUALITY_MID_BYTES,
+      913: QUALITY_HIGH_BYTES,
+      921: QUALITY_LOW_BYTES,
+      923: QUALITY_VIEWER_HIGH_BYTES,
+    },
+  }, async ({ page, streamRequests }) => {
+    const inlineButton = page.locator("#quality-attachment > .tms-dl-btn");
+    await inlineButton.waitFor({ state: "visible" });
+
+    const inlineResult = await clickAndDownload(page, inlineButton);
+    assert.equal(inlineResult.fileName, "Quality Clip.mp4");
+    assert.deepEqual(inlineResult.data, QUALITY_HIGH_BYTES);
+    assert.notDeepEqual(inlineResult.data, QUALITY_LOW_BYTES);
+    assert.notDeepEqual(inlineResult.data, QUALITY_MID_BYTES);
+
+    await page.evaluate(() => window.__insertQualityViewer());
+    const viewerButton = page.locator("#viewer .media-viewer-buttons > .tms-viewer-btn");
+    await viewerButton.waitFor({ state: "visible" });
+    const viewerResult = await clickAndDownload(page, viewerButton);
+    assert.equal(viewerResult.fileName, "Viewer Quality.mp4");
+    assert.deepEqual(viewerResult.data, QUALITY_VIEWER_HIGH_BYTES);
+    assert.notDeepEqual(viewerResult.data, POSTER_JPEG_BYTES);
+
+    await page.waitForFunction(() =>
+      document.querySelectorAll('#tms-downloader-panel .tms-task[data-state="handedOff"]').length === 2
+    );
+
+    const requestedIds = new Set(streamRequests.map((entry) => String(entry.options.location.id)));
+    assert.deepEqual([...requestedIds].sort(), ["913", "923"]);
+    assert.equal(streamRequests.filter((entry) => String(entry.options.location.id) === "913").length,
+      Math.ceil(QUALITY_HIGH_BYTES.length / CHUNK_CAP));
+    assert.equal(streamRequests.filter((entry) => String(entry.options.location.id) === "923").length,
+      Math.ceil(QUALITY_VIEWER_HIGH_BYTES.length / CHUNK_CAP));
+    for (const request of streamRequests) {
+      assert.equal(request.options.location._, "inputDocumentFileLocation");
+      assert.equal(request.options.location.thumb_size, undefined);
+      assert.equal(request.options.mimeType, "video/mp4");
+    }
+    assert.equal(streamRequests.find((entry) => String(entry.options.location.id) === "913").options.fileName, "Quality Clip");
+    assert.equal(streamRequests.find((entry) => String(entry.options.location.id) === "923").options.fileName, "Viewer Quality");
+    const fileNames = await page.locator("#tms-downloader-panel .tms-filename").allTextContents();
+    assert.ok(fileNames.includes("Quality Clip.mp4"));
+    assert.ok(fileNames.includes("Viewer Quality.mp4"));
+  });
+});
+
+test("WebK and WebA stories download the actual video source, never the cover image", { skip: SKIP }, async () => {
+  const webkHtml = htmlDocument({
+    head: NO_PICKER,
+    body: `
+      <div id="stories-viewer">
+        <div class="_ViewerStoryHeaderRight" id="story-header"></div>
+        <div class="media-viewer-aspecter">
+          <video class="media-video" id="story-video" muted loop playsinline></video>
+          <img class="media-photo" id="story-cover" alt="">
+        </div>
+      </div>
+      <script>
+        const videoUrl = __tmsBlobUrl("${STORY_VIDEO_BYTES.toString("base64")}", "video/mp4");
+        document.getElementById("story-video").src = videoUrl;
+        document.getElementById("story-cover").src = __tmsBlobUrl("${STORY_COVER_BYTES.toString("base64")}", "image/jpeg");
+        window.__storyVideoUrl = videoUrl;
+      </script>
+    `,
+  });
+
+  await withFixture({ path: "/k/story", html: webkHtml }, async ({ page, streamRequests }) => {
+    const button = page.locator("#story-header > .tms-story-btn");
+    await button.waitFor({ state: "visible" });
+    const videoUrl = await page.evaluate(() => window.__storyVideoUrl);
+    const expectedName = await page.evaluate((url) => TMS_CORE.hashString(url) + ".mp4", videoUrl);
+    const result = await clickAndDownload(page, button);
+    assert.equal(result.fileName, expectedName);
+    assert.deepEqual(result.data, STORY_VIDEO_BYTES);
+    assert.notDeepEqual(result.data, STORY_COVER_BYTES);
+    assert.equal(streamRequests.length, 0);
+    await page.locator('#tms-downloader-panel .tms-task[data-state="handedOff"]').waitFor({ state: "visible" });
+  });
+
+  // A WebK video story whose player is still buffering (no loaded source) must not fall back to its poster cover.
+  const webkBufferingHtml = htmlDocument({
+    head: NO_PICKER,
+    body: `
+      <div id="stories-viewer">
+        <div class="_ViewerStoryHeaderRight" id="story-header"></div>
+        <div class="media-viewer-aspecter">
+          <video class="media-video" id="story-video" muted loop playsinline></video>
+          <img class="media-photo" id="story-cover" alt="">
+        </div>
+      </div>
+      <script>
+        document.getElementById("story-cover").src = __tmsBlobUrl("${STORY_COVER_BYTES.toString("base64")}", "image/jpeg");
+      </script>
+    `,
+  });
+
+  await withFixture({ path: "/k/story-buffering", html: webkBufferingHtml }, async ({ page, streamRequests }) => {
+    const button = page.locator("#story-header > .tms-story-btn");
+    await button.waitFor({ state: "visible" });
+    await button.click();
+    const toast = page.locator(".tms-toast");
+    await toast.waitFor({ state: "visible" });
+    assert.match(await toast.textContent(), /لم يُعثر على مصدر قابل للتنزيل/);
+    await page.waitForTimeout(350);
+    assert.equal(await page.locator("#tms-downloader-panel .tms-task").count(), 0);
+    assert.equal(streamRequests.length, 0);
+  });
+
+  const webaHtml = htmlDocument({
+    head: NO_PICKER,
+    body: `
+      <div id="StoryViewer">
+        <div class="GrsJNw3y" id="weba-story-header"></div>
+        <video id="weba-story-video" muted playsinline></video>
+        <img class="PVZ8TOWS" id="weba-story-cover" alt="">
+      </div>
+      <script>
+        const videoUrl = __tmsBlobUrl("${WEBA_STORY_VIDEO_BYTES.toString("base64")}", "video/mp4");
+        document.getElementById("weba-story-video").src = videoUrl;
+        document.getElementById("weba-story-cover").src = __tmsBlobUrl("${STORY_COVER_BYTES.toString("base64")}", "image/jpeg");
+        window.__webaStoryVideoUrl = videoUrl;
+      </script>
+    `,
+  });
+
+  await withFixture({ path: "/a/story", html: webaHtml }, async ({ page, streamRequests }) => {
+    const button = page.locator("#weba-story-header > .tms-story-btn");
+    await button.waitFor({ state: "visible" });
+    const videoUrl = await page.evaluate(() => window.__webaStoryVideoUrl);
+    const expectedName = await page.evaluate((url) => TMS_CORE.hashString(url) + ".mp4", videoUrl);
+    const result = await clickAndDownload(page, button);
+    assert.equal(result.fileName, expectedName);
+    assert.deepEqual(result.data, WEBA_STORY_VIDEO_BYTES);
+    assert.notDeepEqual(result.data, STORY_COVER_BYTES);
+    assert.equal(streamRequests.length, 0);
+    await page.locator('#tms-downloader-panel .tms-task[data-state="handedOff"]').waitFor({ state: "visible" });
+  });
+});
+
+test("toolbar popup connects through the isolated bridge, edits settings, and opens the downloads panel", { skip: SKIP }, async () => {
+  const html = htmlDocument({
+    head: NO_PICKER,
+    body: `
+      <div class="bubble" id="popup-bubble" data-mid="950" data-peer-id="-1001234500099">
+        <div class="attachment media-container" id="popup-attachment">
+          <video class="media-video" id="popup-video" muted loop playsinline></video>
+        </div>
+      </div>
+      <script>
+        const msgPopup = {
+          mid: 950, peerId: -1001234500099,
+          media: {
+            _: "messageMediaDocument",
+            document: {
+              _: "document", id: 9501, access_hash: "hash-9501", dc_id: 2,
+              size: ${POPUP_VIDEO_BYTES.length}, mime_type: "video/mp4",
+              file_name: "Popup Clip", file_reference: [1, 2, 3], type: "video"
+            }
+          }
+        };
+        window.apiManagerProxy = {
+          getMessageByPeer(peerId, mid) {
+            return peerId === -1001234500099 && mid === 950 ? msgPopup : undefined;
+          }
+        };
+      </script>
+    `,
+  });
+
+  await withFixture({ path: "/k/popup", html, streamPayloads: { 9501: POPUP_VIDEO_BYTES } }, async ({ context, page }) => {
+    const popupErrors = [];
+    const popup = await context.newPage();
+    popup.on("pageerror", (error) => popupErrors.push(error.message || String(error)));
+    await popup.goto(`chrome-extension://${EXTENSION_ID}/popup/popup.html`, { waitUntil: "domcontentloaded" });
+    await popup.waitForSelector('#app[data-state="connected"]', { timeout: 8000 });
+
+    assert.equal(await popup.locator("#status-title").textContent(), "متصل بتيليجرام ويب");
+    assert.match(await popup.locator("#status-desc").textContent(), /Web K/);
+    assert.equal(await popup.locator("#version").textContent(), "v1.0.2");
+    assert.equal(await popup.locator("#version-pill").textContent(), "v1.0.2");
+    assert.equal(await popup.locator("html").getAttribute("dir"), "rtl");
+    assert.equal(await popup.locator("#open-panel-btn").isDisabled(), true);
+    assert.equal(await popup.locator("#active-count").textContent(), "3 / 3 مفعّلة");
+    for (const id of ["#opt-inline", "#opt-viewer", "#opt-documents"]) {
+      assert.equal(await popup.locator(id).isChecked(), true);
+      assert.equal(await popup.locator(id).isDisabled(), false);
+    }
+
+    await popup.locator("#opt-inline").setChecked(false);
+    await page.waitForFunction(() => document.querySelectorAll("#popup-bubble .tms-dl-btn").length === 0, null, { timeout: 5000 });
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("tms-settings-v1")).inlineButtons), false);
+    await popup.waitForFunction(() => document.getElementById("active-count").textContent === "2 / 3 مفعّلة");
+    assert.equal(await popup.locator('[data-option="inlineButtons"]').evaluate((el) => el.classList.contains("is-off")), true);
+
+    await popup.locator("#opt-inline").setChecked(true);
+    await page.waitForSelector("#popup-attachment > .tms-dl-btn", { state: "visible", timeout: 5000 });
+    await popup.waitForFunction(() => document.getElementById("active-count").textContent === "3 / 3 مفعّلة");
+
+    await popup.locator('[data-lang-option="en"]').click();
+    await popup.waitForFunction(() => document.documentElement.lang === "en" && document.documentElement.dir === "ltr");
+    await page.waitForFunction(() => document.querySelector("#popup-attachment > .tms-dl-btn").getAttribute("title") === "Download media");
+    assert.equal(await popup.locator("#status-title").textContent(), "Connected to Telegram Web");
+    assert.equal(await popup.locator("#options-heading").textContent(), "Button options");
+    assert.equal(await popup.locator("#active-count").textContent(), "3 / 3 on");
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("tms-settings-v1"))), {
+      inlineButtons: true, viewerButtons: true, documentButtons: true, language: "en",
+    });
+
+    await popup.close();
+    const result = await clickAndDownload(page, page.locator("#popup-attachment > .tms-dl-btn"));
+    assert.equal(result.fileName, "Popup Clip.mp4");
+    assert.deepEqual(result.data, POPUP_VIDEO_BYTES);
+    await page.locator('#tms-downloader-panel .tms-task[data-state="handedOff"]').waitFor({ state: "visible" });
+    await page.evaluate(() => { document.getElementById("tms-downloader-panel").hidden = true; });
+
+    const popup2 = await context.newPage();
+    popup2.on("pageerror", (error) => popupErrors.push(error.message || String(error)));
+    await popup2.goto(`chrome-extension://${EXTENSION_ID}/popup/popup.html`, { waitUntil: "domcontentloaded" });
+    await popup2.waitForSelector('#app[data-state="connected"]', { timeout: 8000 });
+    await popup2.waitForFunction(() => !document.getElementById("open-panel-btn").disabled);
+    assert.equal(await popup2.locator("#task-badge").textContent(), "1");
+    assert.match(await popup2.locator("#downloads-desc").textContent(), /1 in panel/);
+    await popup2.locator("#open-panel-btn").click();
+    await page.waitForSelector("#tms-downloader-panel", { state: "visible", timeout: 5000 });
+    assert.equal(await page.locator("#tms-downloader-panel").evaluate((el) => el.hidden), false);
+    assert.deepEqual(popupErrors, []);
   });
 });

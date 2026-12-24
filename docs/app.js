@@ -12,6 +12,20 @@
   function t(ar, en) { return currentLang === "en" ? en : ar; }
 
   // -------------------------------------------------------------------------
+  // Old GitHub Pages host -> short domain
+  // -------------------------------------------------------------------------
+  function redirectLegacyHost() {
+    if (location.hostname !== "aetherdz.github.io") return false;
+    var prefix = "/telegram-media-saver";
+    var pathname = location.pathname || "/";
+    if (pathname !== prefix && pathname.indexOf(prefix + "/") !== 0) return false;
+    var rest = pathname.slice(prefix.length) || "/";
+    if (rest === "/index.html" || rest === "/") rest = "/";
+    location.replace("https://tdl.aether-dz.cv" + rest + location.search + location.hash);
+    return true;
+  }
+
+  // -------------------------------------------------------------------------
   // Mobile navigation
   // -------------------------------------------------------------------------
   var nav = $("#site-nav");
@@ -125,10 +139,32 @@
   }
 
   // -------------------------------------------------------------------------
-  // Reveal (static: no scroll observers or entry animations)
+  // Reveal on scroll (respects prefers-reduced-motion and missing IO)
   // -------------------------------------------------------------------------
   function initReveal() {
-    $$("[data-reveal]").forEach(function (el) { el.classList.add("is-visible"); });
+    var items = $$("[data-reveal]");
+    if (!items.length) return;
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    root.classList.add("has-reveal");
+    if (reduced || typeof IntersectionObserver !== "function") {
+      items.forEach(function (el) { el.classList.add("is-visible"); });
+      return;
+    }
+    try {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        });
+      }, { rootMargin: "0px 0px -4% 0px", threshold: 0 });
+      items.forEach(function (el) {
+        if (el.getBoundingClientRect().top < window.innerHeight * 0.94) el.classList.add("is-visible");
+        else observer.observe(el);
+      });
+    } catch (err) {
+      items.forEach(function (el) { el.classList.add("is-visible"); });
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -389,6 +425,7 @@
   // Boot
   // -------------------------------------------------------------------------
   function boot() {
+    if (redirectLegacyHost()) return;
     applyLanguage(currentLang, false);
     initLanguage();
     initMenu();

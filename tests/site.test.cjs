@@ -7,8 +7,8 @@ const path = require("node:path");
 
 const DOCS = path.join(__dirname, "..", "docs");
 const PAGES = ["index.html", "examples.html", "downloader.html", "features.html", "install.html", "faq.html"];
-const BASE = "https://aetherdz.github.io/telegram-media-saver/";
-const CTA = "https://github.com/Aetherdz/telegram-media-saver/releases/latest/download/telegram-media-saver-v1.0.1.zip";
+const BASE = "https://tdl.aether-dz.cv/";
+const CTA = "https://github.com/Aetherdz/telegram-media-saver/releases/latest/download/telegram-media-saver-v1.0.2.zip";
 
 const read = (name) => fs.readFileSync(path.join(DOCS, name), "utf8");
 
@@ -27,7 +27,7 @@ test("all six site pages exist with bilingual metadata and shared landmarks", ()
     assert.match(html, /<a class="skip-link" href="#main"/, name);
     assert.match(html, /<main id="main" tabindex="-1">/, name);
     assert.match(html, /<script src="app\.js" defer><\/script>/, name);
-    assert.ok(html.includes(CTA), `${name} should carry the current v1.0.1 CTA link`);
+    assert.ok(html.includes(CTA), `${name} should carry the current v1.0.2 CTA link`);
     assert.ok(html.includes('<link rel="stylesheet" href="styles.css">'), name);
     assert.ok(html.includes('data-en="By link"'), `${name} should include the downloader nav/footer link`);
   }
@@ -75,19 +75,67 @@ test("pages load no external scripts, styles, fonts or images", () => {
   assert.ok(!/url\(\s*["']?https?:/i.test(css), "styles.css should not load remote urls");
 });
 
-test("styles keep the pastel palette and avoid glow/aurora motion effects", () => {
-  const css = read("styles.css");
-  for (const hex of ["#fadcfe", "#c7f3f6", "#fefdf9", "#a4c6e9", "#838bcc", "#b8aee3"]) {
-    assert.ok(css.toLowerCase().includes(hex), `palette ${hex}`);
+test("styles use the navy/blue/orange identity with motion and reduced-motion fallback", () => {
+  const css = read("styles.css").toLowerCase();
+  for (const hex of ["#050b1a", "#2f9bff", "#ffb13d", "#6cc4ff", "#ff9b1a", "#0a1e3d"]) {
+    assert.ok(css.includes(hex), `palette ${hex}`);
+  }
+  for (const stale of ["#fadcfe", "#c7f3f6", "#fefdf9", "#a4c6e9", "#838bcc", "#b8aee3"]) {
+    assert.ok(!css.includes(stale), `stale pastel colour ${stale} must be gone`);
   }
   assert.ok(!/backdrop-filter/i.test(css), "no backdrop-filter");
-  assert.ok(!/@keyframes/i.test(css), "no @keyframes");
   assert.ok(!/filter\s*:\s*blur\(/i.test(css), "no blur filter");
   assert.ok(!/text-shadow\s*:/i.test(css), "no text-shadow glow");
-  const animations = css.match(/animation\s*:[^;}]+/gi) || [];
-  for (const decl of animations) {
-    assert.match(decl, /^animation\s*:\s*none\b/i, `only animation: none allowed, found: ${decl}`);
+  assert.match(css, /@keyframes\s+tms-gradient-pan/i, "animated gradient keyframes");
+  assert.match(css, /@keyframes\s+tms-marquee/i, "ticker marquee keyframes");
+  assert.match(css, /@keyframes\s+tms-rise/i, "reveal keyframes");
+  assert.match(css, /@keyframes\s+tms-float/i, "float keyframes");
+  assert.match(css, /\.ticker-track\s*\{[^}]*animation\s*:\s*tms-marquee/i, "ticker is animated");
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*animation:\s*none\s*!important/i, "reduced motion turns animations off");
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*has-reveal\s+\[data-reveal\][\s\S]*opacity:\s*1\s*!important/i, "reduced motion keeps reveals visible");
+});
+
+test("home hero and theme-color follow the navy identity", () => {
+  for (const name of PAGES) {
+    assert.ok(read(name).includes('<meta name="theme-color" content="#040b18">'), `${name} theme-color`);
   }
+  const home = read("index.html");
+  assert.ok(home.includes('class="h1-blue"'), "blue headline word");
+  assert.ok(home.includes("h1-orange h1-mark"), "orange underlined headline word");
+  assert.ok(home.includes('class="hero-trust-home"'), "four-item trust bar");
+  assert.equal((home.match(/class="trust-copy"/g) || []).length, 4, "four trust items");
+  assert.ok(home.includes('class="hero-plane"'), "paper-plane watermark");
+  assert.ok(home.includes("Works instantly") && home.includes("Zero permissions"), "trust copy");
+});
+
+test("old hosts point and redirect to the short domain", () => {
+  for (const name of PAGES) {
+    const html = read(name);
+    assert.ok(!html.includes("aetherdz.github.io"), `${name} should not use the old GitHub Pages host`);
+    assert.ok(html.includes(`${BASE}assets/preview-chat-en.webp`), `${name} uses short-domain og:image`);
+  }
+  const redirects = JSON.parse(read("vercel.json")).redirects;
+  const legacy = redirects.find((rule) => (rule.has || []).some((cond) => cond.type === "host"));
+  assert.ok(legacy, "vercel.json has a host redirect");
+  assert.equal(legacy.source, "/:path*");
+  assert.equal(legacy.destination, "https://tdl.aether-dz.cv/:path*");
+  assert.equal(legacy.permanent, true);
+  assert.ok(legacy.has.some((cond) => cond.type === "host" && /telegram-media-saver-eight/.test(cond.value)));
+  const app = read("app.js");
+  assert.ok(app.includes('location.hostname !== "aetherdz.github.io"'));
+  assert.ok(app.includes("location.replace"));
+  assert.ok(app.includes("https://tdl.aether-dz.cv"));
+  assert.ok(app.includes("IntersectionObserver"), "reveals animate on scroll");
+});
+
+test("site pages carry no third-party credits or quotes", () => {
+  for (const name of PAGES) {
+    const html = read(name);
+    assert.ok(!/Neet-Nestor/i.test(html), `${name} must not mention upstream credits`);
+    assert.ok(!/footer-credit/.test(html), `${name} has no footer credit block`);
+  }
+  const faq = read("faq.html");
+  assert.ok(!faq.includes("مقتبس"), "FAQ does not call the project adapted");
 });
 
 test("downloader page exposes the form, examples and clear limits", () => {
@@ -106,7 +154,7 @@ test("downloader page exposes the form, examples and clear limits", () => {
 
 test("downloader script uses safe DOM APIs and a GitHub Pages API fallback", () => {
   const js = read("downloader.js");
-  assert.ok(js.includes('FALLBACK_API = "https://telegram-media-saver-eight.vercel.app"'));
+  assert.ok(js.includes('FALLBACK_API = "https://tdl.aether-dz.cv"'));
   assert.ok(js.includes('location.hostname') && js.includes("github\\.io"));
   assert.ok(js.includes("URL.createObjectURL") && js.includes('anchor.download'));
   assert.ok(js.includes("textContent"));
