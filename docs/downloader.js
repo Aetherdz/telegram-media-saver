@@ -110,8 +110,8 @@
     }
     if (code === "private") {
       return [
-        "هذا رابط خاص (t.me/c أو دعوة)؛ الأداة تتعامل مع الروابط العامة فقط ولا تصل إلى المحتوى الخاص.",
-        "This is a private link (t.me/c or an invite); the tool only handles public links and never accesses private content."
+        "هذا رابط قناة خاصة (t.me/c أو دعوة). الموقع لا يقرأ المحتوى الخاص لأن المعاينة العامة لا تعرضه. الإضافة تنزّل من القنوات الخاصة داخل Telegram Web وأنت مسجّل الدخول: ثبّت الإضافة من صفحة التثبيت، افتح الرسالة في Telegram Web، واضغط زر التنزيل.",
+        "This is a private channel link (t.me/c or an invite). The website cannot read private content because the public preview does not expose it. The extension downloads from private channels inside Telegram Web while you are signed in: install the extension from the Install page, open the message in Telegram Web, and press the download button."
       ];
     }
     if (code === "not_found") {
@@ -122,8 +122,8 @@
     }
     if (code === "not_public") {
       return [
-        "هذه القناة غير متاحة للمعاينة العامة (قد تكون خاصة أو مجموعة مغلقة أو غير موجودة).",
-        "This channel is not available in the public preview (it may be private, a closed group, or missing)."
+        "هذه القناة غير متاحة للمعاينة العامة (قد تكون خاصة أو مجموعة مغلقة أو غير موجودة). إن كانت قناة خاصة، ثبّت الإضافة وافتح الرسالة في Telegram Web وأنت مسجّل الدخول لاستخدام زر التنزيل.",
+        "This channel is not available in the public preview (it may be private, a closed group, or missing). If it is a private channel, install the extension and open the message in Telegram Web while signed in to use the download button."
       ];
     }
     if (code === "no_media") {

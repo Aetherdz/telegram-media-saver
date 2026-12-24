@@ -5,9 +5,10 @@
  *
  * It accepts a public t.me post or channel link and reads Telegram's public
  * web preview (t.me/<channel>/<id>?embed=1 and t.me/s/<channel>) to return
- * the media URLs that the preview itself already exposes. It never logs in,
- * never touches private links and only returns media hosted on Telegram's
- * own media CDNs so the endpoint cannot be used as an open proxy.
+ * the media URLs that the preview itself already exposes — including link
+ * preview cards (a shared link's preview image next to its text). It never
+ * logs in, never touches private links and only returns media hosted on
+ * Telegram's own media CDNs so the endpoint cannot be used as an open proxy.
  */
 
 const ALLOWED_HOSTS = new Set(["t.me", "telegram.me", "telegram.dog"]);
@@ -188,6 +189,20 @@ function collectMedia(block) {
     found.push({ index: match.index, kind: "photo", url, thumb: url, fallbackName: null });
   }
 
+  // Link preview cards: a post that shares a link renders a preview card whose
+  // image lives on Telegram's CDN (link_preview_image, link_preview_right_image).
+  // Text-only posts with a link card used to come back as no_media; the preview
+  // image is the media shown with that text, so it is downloadable like a photo.
+  const previewRe = /<[a-z][a-z0-9]*\b[^>]*>/gi;
+  while ((match = previewRe.exec(block))) {
+    const tag = match[0];
+    const className = getAttr(tag, "class") || "";
+    if (!/(?:^|\s)link_preview_(?:right_)?image(?:\s|$)/i.test(className)) continue;
+    const url = normalizeMediaUrl(extractBackgroundUrl(tag));
+    if (!url) continue;
+    found.push({ index: match.index, kind: "photo", url, thumb: url, fallbackName: null });
+  }
+
   // Audio players, when the preview exposes a direct file.
   const audioRe = /<audio\b[^>]*>/gi;
   while ((match = audioRe.exec(block))) {
@@ -207,9 +222,10 @@ function collectMedia(block) {
     found.push({ index: match.index, kind: "document", url, thumb: null, fallbackName: title });
   }
 
-  // Reuse the video poster image as thumbnail for the first video when needed.
+  // Reuse the video poster image as thumbnail for the first video when needed
+  // (including the poster of a link preview video).
   const thumbMatches = [];
-  const thumbRe = /<[a-z][a-z0-9]*\b[^>]*tgme_widget_message_video_thumb[^>]*>/gi;
+  const thumbRe = /<[a-z][a-z0-9]*\b[^>]*(?:tgme_widget_message_video_thumb|link_preview_video_thumb)[^>]*>/gi;
   while ((match = thumbRe.exec(block))) {
     const url = normalizeMediaUrl(extractBackgroundUrl(match[0]));
     if (url) thumbMatches.push(url);
@@ -277,7 +293,7 @@ function parseEmbedHtml(html, meta) {
   if (!parts.length) return null;
   const marker = `data-post="${String(meta.username).toLowerCase()}/${Number(meta.postId)}"`;
   const block = parts.find((part) => part.slice(0, 600).toLowerCase().includes(marker.toLowerCase()))
-    || parts.find((part) => /class="tgme_widget_message_photo_wrap|class="tgme_widget_message_video|class="tgme_widget_message_document|<video\b/i.test(part))
+    || parts.find((part) => /class="tgme_widget_message_photo_wrap|class="tgme_widget_message_video|class="tgme_widget_message_document|link_preview_(?:right_)?image|<video\b/i.test(part))
     || parts[0];
   return parseMessageBlock(block, { username: meta.username, postId: meta.id });
 }

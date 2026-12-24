@@ -181,3 +181,84 @@ test("resolver API exposes a single handler and never logs or uses eval", () => 
   assert.ok(api.includes("Access-Control-Allow-Origin"));
   assert.ok(api.includes("Cache-Control"));
 });
+
+test("home page adds a supported-browsers band with inline brand logos", () => {
+  const home = read("index.html");
+  const band = /<section class="browsers-band" aria-labelledby="browsers-title">[\s\S]*?<\/section>/.exec(home)?.[0] || "";
+  assert.ok(band, "supported browsers section exists");
+  assert.ok(home.indexOf('class="browsers-band"') > home.indexOf('id="faq-teaser"'), "band comes after the FAQ teaser");
+  assert.ok(home.indexOf('class="browsers-band"') < home.indexOf("</main>"), "band sits inside <main>");
+
+  const heading = /<h2\b[^>]*id="browsers-title"[^>]*>[\s\S]*?<\/h2>/.exec(band)?.[0] || "";
+  assert.ok(heading, "band h2 is labelled by browsers-title");
+  assert.match(heading, /data-en="[^"]+"/, "heading has data-en copy");
+  assert.match(band, /class="kicker[^"]*"[^>]*data-en="[^"]+"/, "kicker has data-en copy");
+  assert.match(band, /<p\b[^>]*data-en="[^"]+"[^>]*>[^<]+<\/p>/, "subline has data-en copy");
+  assert.ok(band.includes("Chromium") && band.includes("Firefox 128+"), "subline names both packages");
+
+  const names = ["Chrome", "Edge", "Brave", "Opera", "Firefox", "Chromium"];
+  const groups = band.match(/<ul class="browsers-group"[^>]*>[\s\S]*?<\/ul>/g) || [];
+  assert.ok(groups.length >= 2 && groups.length % 2 === 0, "the loop repeats the browser group");
+  assert.match(groups[0], /^<ul class="browsers-group" aria-label="[^"]+" data-en-aria-label="[^"]+">/, "first group is exposed and bilingual");
+  for (const hidden of groups.slice(1)) {
+    assert.match(hidden, /^<ul class="browsers-group" aria-hidden="true">/, "repeat groups are aria-hidden");
+  }
+  for (const name of names) {
+    assert.equal((band.match(new RegExp(`<strong>${name}</strong>`, "g")) || []).length, groups.length, `${name} appears in the visible group and every loop copy`);
+    for (const group of groups.slice(1)) {
+      assert.ok(group.includes(`<strong>${name}</strong>`), `aria-hidden loop repeats ${name}`);
+    }
+  }
+  assert.ok(band.includes("111+"), "Opera 111+ note");
+  assert.ok(band.includes("128+"), "Firefox 128+ note");
+  assert.ok(band.includes("Chromium package") && band.includes("separate package"), "package notes in English");
+  assert.equal((band.match(/<small data-en="[^"]+">[^<]+<\/small>/g) || []).length, 6 * groups.length, "every browser note is bilingual in every copy");
+
+  const svgs = band.match(/<svg\b[^>]*>[\s\S]*?<\/svg>/g) || [];
+  assert.ok(svgs.length >= 12, "each loop copy draws six inline browser logo SVGs");
+  for (const svg of svgs) {
+    assert.match(svg, /class="browser-svg"/, "band SVGs use the browser-svg class");
+    assert.match(svg, /viewBox="[^"]+"/, "band SVGs have a viewBox");
+    assert.match(svg, /<path\b/, "logos are drawn inline with paths");
+  }
+  assert.ok(!/<img\b/i.test(band), "band uses no raster images");
+  assert.ok(!/\b(?:src|href)\s*=\s*["'](?:https?:)?\/\//i.test(band), "band references nothing external");
+  assert.ok(!/url\(\s*["']?https?:/i.test(band), "band has no remote url()");
+
+  // Brand colours for the logos live in the page itself (gradients sit in the shared sprite defs).
+  for (const hex of ["#ea4335", "#fbbc04", "#34a853", "#1a73e8", "#0c59a4", "#36c752", "#ff5500", "#ff1b2d", "#9059ff", "#ff7139", "#1767d1", "#afccf9"]) {
+    assert.ok(home.includes(hex), `brand colour ${hex}`);
+  }
+});
+
+test("hero trust 4th item uses the colourful Chrome logo instead of the generic icon", () => {
+  const home = read("index.html");
+  const trust = /<ul class="hero-trust-home"[\s\S]*?<\/ul>/.exec(home)?.[0] || "";
+  assert.ok(trust, "hero trust bar exists");
+  const items = trust.match(/<li>[\s\S]*?<\/li>/g) || [];
+  assert.equal(items.length, 4, "four trust items");
+  const fourth = items[3];
+  const logo = /<span class="trust-ico"[^>]*>[\s\S]*?<\/svg>\s*<\/span>/.exec(fourth)?.[0] || "";
+  assert.match(logo, /<svg class="trust-chrome"[^>]*viewBox="0 0 48 48"/, "4th item carries an inline Chrome SVG");
+  assert.match(logo, /fill="#1a73e8"/, "Chrome blue centre is present");
+  assert.ok(logo.includes("url(#bw-chrome-"), "Chrome brand gradients are referenced");
+  assert.ok(!fourth.includes("#i-download"), "4th item no longer uses the generic download icon");
+  assert.match(fourth, /data-en="Chrome extension">إضافة Chrome</, "Chrome copy stays bilingual");
+  for (const [i, icon] of ["i-bolt", "i-shield", "i-layers"].entries()) {
+    assert.ok(items[i].includes(`href="#${icon}"`), `trust item ${i + 1} keeps #${icon}`);
+  }
+});
+
+test("supported browsers band is animated, RTL-aware and static under reduced motion", () => {
+  const css = read("styles.css");
+  assert.match(css, /@keyframes\s+tms-browser-bob/i, "logo bob keyframes");
+  assert.match(css, /@keyframes\s+tms-browsers-loop/i, "LTR marquee keyframes");
+  assert.match(css, /@keyframes\s+tms-browsers-rtl/i, "RTL marquee keyframes move the other way");
+  assert.match(css, /\.browsers-track\s*\{[^}]*animation\s*:\s*tms-browsers-loop[^}]*infinite/i, "track runs the marquee loop");
+  assert.match(css, /html\[dir="rtl"\]\s*\.browsers-track\s*\{[^}]*animation-name\s*:\s*tms-browsers-rtl/i, "track switches to the RTL loop under html[dir=rtl]");
+  assert.match(css, /\.browsers-marquee:hover\s+\.browsers-track[\s\S]*?\{[^}]*animation-play-state\s*:\s*paused/i, "track pauses on hover");
+  assert.match(css, /\.browser-logo\s*\{[^}]*animation\s*:\s*tms-browser-bob/i, "logos bob gently");
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.browsers-track\s*\{[^}]*flex-wrap:\s*wrap/, "reduced motion wraps the track");
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.browsers-group\s*\{[^}]*justify-content:\s*center/, "reduced motion centers the chips");
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.browsers-group\[aria-hidden="true"\]\s*\{\s*display:\s*none/, "reduced motion hides the duplicate group");
+});

@@ -132,8 +132,83 @@ test("parseEmbedHtml extracts the photo post", () => {
   assert.ok(result.text.length > 0);
 });
 
-test("parseEmbedHtml returns a text-only message with no items", () => {
+test("parseEmbedHtml extracts the link-preview image as a photo", () => {
+  const result = T.parseEmbedHtml(fixture("embed-link-preview.html"), { username: "durov", id: 583 });
+  assert.ok(result);
+  assert.equal(result.items.length, 1);
+  const item = result.items[0];
+  assert.equal(item.kind, "photo");
+  assert.match(item.url, /^https:\/\/cdn4\.telesco\.pe\/file\/X6H-/);
+  assert.equal(item.thumb, item.url);
+  assert.equal(item.ext, "jpg");
+  assert.equal(item.name, "telegram-durov-583.jpg");
+  assert.equal(item.postId, 583);
+  assert.equal(item.postUrl, "https://t.me/durov/583");
+  assert.equal(item.author, "Pavel Durov");
+  assert.ok(result.text.includes("restore"));
+  assert.ok(item.text.includes("restore"));
+});
+
+test("parseEmbedHtml counts a normal photo post with a caption exactly once", () => {
+  const result = T.parseEmbedHtml(fixture("embed-photo.html"), { username: "telegram", id: 452 });
+  assert.ok(result);
+  assert.equal(result.items.length, 1, "a single photo post must not be double-counted");
+  const item = result.items[0];
+  assert.equal(item.kind, "photo");
+  assert.match(item.url, /^https:\/\/cdn1\.telesco\.pe\/file\/tXuLTj_/);
+  assert.equal(item.name, "telegram-telegram-452.jpg");
+  assert.ok(result.text.includes("Ephemeral Bot Messages"));
+});
+
+test("parseMessageBlock collects both a photo and a link-preview image in order", () => {
+  const block = '<div class="tgme_widget_message" data-post="chan/10">'
+    + '<a class="tgme_widget_message_owner_name" href="https://t.me/chan">Chan</a>'
+    + '<div class="tgme_widget_message_text">hello</div>'
+    + '<a class="tgme_widget_message_photo_wrap" href="https://t.me/chan/10" '
+    + 'style="width:800px;background-image:url(\'https://cdn1.telesco.pe/file/photo-a.jpg\')"></a>'
+    + '<a class="tgme_widget_message_link_preview" href="https://example.com">'
+    + '<i class="link_preview_right_image" '
+    + 'style="background-image:url(\'https://cdn4.telesco.pe/file/preview-b.jpg\')"></i>'
+    + '</a></div>';
+  const result = T.parseMessageBlock(block, { username: "chan", postId: 10 });
+  assert.equal(result.items.length, 2);
+  assert.deepEqual(result.items.map((item) => item.kind), ["photo", "photo"]);
+  assert.deepEqual(result.items.map((item) => item.url), [
+    "https://cdn1.telesco.pe/file/photo-a.jpg",
+    "https://cdn4.telesco.pe/file/preview-b.jpg"
+  ]);
+  assert.equal(new Set(result.items.map((item) => item.url)).size, 2, "no duplicate items");
+  assert.deepEqual(result.items.map((item) => item.name), [
+    "telegram-chan-10-1.jpg",
+    "telegram-chan-10-2.jpg"
+  ]);
+  for (const item of result.items) {
+    assert.equal(item.thumb, item.url);
+    assert.equal(item.ext, "jpg");
+    assert.equal(item.postUrl, "https://t.me/chan/10");
+    assert.ok(!item.name.includes("NaN"));
+  }
+});
+
+test("parseEmbedHtml extracts the link-preview card from a text post", () => {
   const result = T.parseEmbedHtml(fixture("embed-text.html"), { username: "telegram", id: 445 });
+  assert.ok(result);
+  assert.equal(result.items.length, 1);
+  const item = result.items[0];
+  assert.equal(item.kind, "photo");
+  assert.match(item.url, /^https:\/\/cdn4\.telesco\.pe\/file\/LuU-/);
+  assert.equal(item.thumb, item.url);
+  assert.equal(item.ext, "jpg");
+  assert.equal(item.name, "telegram-telegram-445.jpg");
+  assert.equal(item.postUrl, "https://t.me/telegram/445");
+  assert.ok(result.text.length > 0);
+});
+
+test("parseEmbedHtml returns a text-only message without media or a link preview with no items", () => {
+  const html = '<div class="tgme_widget_message" data-post="telegram/446">'
+    + '<div class="tgme_widget_message_text">Just text, no media and no link preview.</div>'
+    + '</div>';
+  const result = T.parseEmbedHtml(html, { username: "telegram", id: 446 });
   assert.ok(result);
   assert.equal(result.items.length, 0);
   assert.ok(result.text.length > 0);
@@ -148,8 +223,8 @@ test("parseChannelHtml returns newest media first across mixed posts", () => {
   const result = T.parseChannelHtml(fixture("feed-public.html"), { username: "telegram" });
   assert.ok(result);
   assert.equal(result.title, "Telegram News");
-  assert.equal(result.postsCount, 8);
-  assert.ok(result.items.length >= 6, `expected several media items, got ${result.items.length}`);
+  assert.equal(result.postsCount, 10);
+  assert.equal(result.items.length, 10);
   assert.ok(result.items.length <= 30);
   const kinds = new Set(result.items.map((item) => item.kind));
   assert.ok(kinds.has("video"));
@@ -158,7 +233,7 @@ test("parseChannelHtml returns newest media first across mixed posts", () => {
   for (let i = 1; i < ids.length; i += 1) {
     assert.ok(ids[i - 1] >= ids[i], `items should be newest first: ${ids.join(",")}`);
   }
-  assert.equal(ids[0], 459);
+  assert.equal(ids[0], 460);
   for (const item of result.items) {
     assert.match(item.url, /^https:\/\/cdn\d*\.(telesco\.pe|telegram-cdn\.org|cdn-telegram\.org|telegram\.org)\//);
     assert.equal(item.name, `telegram-telegram-${item.postId}.${item.ext}`);
@@ -207,6 +282,27 @@ test("handler returns a video post with CORS and no-store headers", async () => 
   });
 });
 
+test("handler resolves a link-preview post as a photo", async () => {
+  const html = fixture("embed-link-preview.html");
+  await withFetch(async () => fakeResponse(html, { url: "https://t.me/durov/583?embed=1&mode=tme" }), async (calls) => {
+    const res = await callHandler("https://t.me/durov/583");
+    assert.equal(res.statusCode, 200);
+    assert.equal(calls[0].url, "https://t.me/durov/583?embed=1&mode=tme");
+    const body = res.json();
+    assert.equal(body.ok, true);
+    assert.equal(body.kind, "post");
+    assert.equal(body.username, "durov");
+    assert.equal(body.postId, 583);
+    assert.equal(body.postUrl, "https://t.me/durov/583");
+    assert.equal(body.author, "Pavel Durov");
+    assert.ok(body.text.includes("restore"));
+    assert.equal(body.items.length, 1);
+    assert.equal(body.items[0].kind, "photo");
+    assert.match(body.items[0].url, /^https:\/\/cdn4\.telesco\.pe\/file\/X6H-/);
+    assert.equal(body.items[0].name, "telegram-durov-583.jpg");
+  });
+});
+
 test("handler resolves a public channel feed", async () => {
   const html = fixture("feed-public.html");
   await withFetch(async () => fakeResponse(html, { url: "https://t.me/s/telegram" }), async (calls) => {
@@ -217,8 +313,8 @@ test("handler resolves a public channel feed", async () => {
     assert.equal(body.ok, true);
     assert.equal(body.kind, "channel");
     assert.equal(body.title, "Telegram News");
-    assert.equal(body.postsCount, 8);
-    assert.ok(body.items.length >= 6);
+    assert.equal(body.postsCount, 10);
+    assert.equal(body.items.length, 10);
   });
 });
 
@@ -243,14 +339,17 @@ test("handler maps a missing post preview to not_found", async () => {
 });
 
 test("handler maps a text-only post to no_media with post context", async () => {
-  await withFetch(async () => fakeResponse(fixture("embed-text.html"), { url: "https://t.me/telegram/445?embed=1&mode=tme" }), async () => {
-    const res = await callHandler("https://t.me/telegram/445");
+  const html = '<div class="tgme_widget_message" data-post="telegram/446">'
+    + '<div class="tgme_widget_message_text">Just text, no media and no link preview.</div>'
+    + '</div>';
+  await withFetch(async () => fakeResponse(html, { url: "https://t.me/telegram/446?embed=1&mode=tme" }), async () => {
+    const res = await callHandler("https://t.me/telegram/446");
     assert.equal(res.statusCode, 404);
     const body = res.json();
     assert.equal(body.ok, false);
     assert.equal(body.error, "no_media");
-    assert.equal(body.postId, 445);
-    assert.equal(body.postUrl, "https://t.me/telegram/445");
+    assert.equal(body.postId, 446);
+    assert.equal(body.postUrl, "https://t.me/telegram/446");
   });
 });
 

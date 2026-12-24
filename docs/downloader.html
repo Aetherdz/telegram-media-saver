@@ -154,7 +154,7 @@
           <span data-en="Fetch media">جلب الوسائط</span>
         </button>
       </form>
-      <p class="dl-hint" id="dl-hint" data-en="Works with public post links (t.me/channel/post) and public channel links (t.me/channel or t.me/s/channel). Private links, private channels and restricted content are not supported.">يعمل مع روابط المنشورات العامة (t.me/channel/post) وروابط القنوات العامة (t.me/channel أو t.me/s/channel). الروابط الخاصة والقنوات الخاصة والمحتوى المقيّد غير مدعومة.</p>
+      <p class="dl-hint" id="dl-hint" data-en="Works with public post links (t.me/channel/post) and public channel links (t.me/channel or t.me/s/channel). Private links, private channels and restricted content are not supported by this web tool — for private channel links, install the extension (see below).">يعمل مع روابط المنشورات العامة (t.me/channel/post) وروابط القنوات العامة (t.me/channel أو t.me/s/channel). الروابط الخاصة والقنوات الخاصة والمحتوى المقيّد غير مدعومة في هذه الأداة — لروابط القنوات الخاصة ثبّت الإضافة (انظر أدناه).</p>
       <div class="dl-examples" aria-label="روابط تجريبية" data-en-aria-label="Example links">
         <span class="dl-examples-label" data-en="Try:">جرّب:</span>
         <button type="button" class="dl-chip" data-example-url="https://t.me/telegram/441"><span data-en="Video post">منشور فيديو</span> <span class="dl-example-url">t.me/telegram/441</span></button>
@@ -163,6 +163,25 @@
       </div>
       <p class="dl-status" id="dl-status" role="status" aria-live="polite" hidden></p>
     </div>
+    <aside class="dl-limit-card dl-limit-ok dl-private-tip" data-reveal style="margin-top:16px" aria-labelledby="dl-private-title">
+      <h3 class="dl-limit-title" id="dl-private-title">
+        <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>
+        <span data-en="Private channel link (t.me/c/… or an invite)?">رابط قناة خاصة (t.me/c/… أو دعوة)؟</span>
+      </h3>
+      <p class="dl-hint" data-en="The website does not read private content because the public preview does not expose it. The extension downloads from private channels inside Telegram Web while you are signed in:">الموقع لا يقرأ المحتوى الخاص لأن المعاينة العامة لا تعرضه. الإضافة تنزّل من القنوات الخاصة داخل Telegram Web وأنت مسجّل الدخول:</p>
+      <ul style="margin-top:10px">
+        <li data-en="Install the extension.">ثبّت الإضافة.</li>
+        <li data-en="Open the message in Telegram Web while signed in.">افتح الرسالة في Telegram Web وأنت مسجّل الدخول.</li>
+        <li data-en="Press the download button the extension adds to the media.">اضغط زر التنزيل الذي تضيفه الإضافة على الوسائط.</li>
+      </ul>
+      <p class="dl-hint">
+        <a class="btn btn-primary" href="install.html">
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
+          <span data-en="Install the extension">ثبّت الإضافة</span>
+        </a>
+      </p>
+      <p class="dl-hint" data-en="Other web downloaders behave the same way: no website can open a private link without your account, which is why they point you to a browser extension for private channels.">مواقع التحميل الأخرى تتعامل مع الروابط الخاصة بالطريقة نفسها: لا يستطيع أي موقع قراءة رابط خاص بدون حسابك، ولهذا تحوّلك إلى إضافة متصفح للقنوات الخاصة.</p>
+    </aside>
     <noscript><p class="dl-noscript" data-en="This tool needs JavaScript to fetch the public preview.">تحتاج هذه الأداة إلى JavaScript لجلب المعاينة العامة.</p></noscript>
     <div class="dl-summary" id="dl-summary" hidden>
       <h2 id="dl-summary-title"></h2>
@@ -222,7 +241,7 @@
           <span data-en="Not supported">ما لا يمكنه فعله</span>
         </h3>
         <ul>
-          <li data-en="Private channels, private groups and t.me/c/… links — they need an account and we never touch them.">القنوات والمجموعات الخاصة وروابط t.me/c/… — تتطلب حسابًا ولا نلمسها إطلاقًا.</li>
+          <li data-en="Private channels, private groups and t.me/c/… links — the website cannot read them because they need an account; the extension downloads them inside Telegram Web while you are signed in.">القنوات والمجموعات الخاصة وروابط t.me/c/… — لا يستطيع الموقع قراءتها لأنها تتطلب حسابًا؛ الإضافة تنزّلها داخل Telegram Web وأنت مسجّل الدخول.</li>
           <li data-en="Protected, restricted or deleted content, or anything the public preview does not show.">المحتوى المحمي أو المقيّد أو المحذوف، أو أي شيء لا تعرضه المعاينة العامة.</li>
           <li data-en="Voice notes and documents when the preview exposes no direct file link for them.">الرسائل الصوتية والمستندات إذا لم تعرض المعاينة رابط ملف مباشرًا لها.</li>
         </ul>
